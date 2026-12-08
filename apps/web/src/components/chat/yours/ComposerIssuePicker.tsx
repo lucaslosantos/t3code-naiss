@@ -1,4 +1,4 @@
-// Fork-only: pick a tracker issue (Linear first) from the composer, Conductor-style, with ⌘E.
+// Fork-only: pick a tracker issue (Linear first) from the composer, Conductor-style, with ⌘I.
 import { useAtomValue } from "@effect/atom-react";
 import { threadIssueKeysEqual } from "@t3tools/contracts";
 import type { EnvironmentId, IssueListEntry, ProjectId, ScopedThreadRef } from "@t3tools/contracts";
