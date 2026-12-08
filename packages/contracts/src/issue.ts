@@ -45,11 +45,26 @@ export type IssueLabel = typeof IssueLabel.Type;
 export const IssueStateCategory = Schema.Literals(["open", "closed"]);
 export type IssueStateCategory = typeof IssueStateCategory.Type;
 
+// Fork-only: Linear's workflow stages, which set the shape of a state's icon.
+export const IssueStateStage = Schema.Literals([
+  "triage",
+  "backlog",
+  "unstarted",
+  "started",
+  "completed",
+  "canceled",
+  "duplicate",
+]);
+export type IssueStateStage = typeof IssueStateStage.Type;
+
 export const IssueState = Schema.Struct({
   category: IssueStateCategory,
   name: TrimmedNonEmptyString,
   /** How a closed state ended, where the tracker says: `completed`, or its word for not done. */
   closeReason: Schema.optional(TrimmedNonEmptyString),
+  /** Fork-only: the tracker's own stage and colour, so a state looks the way it does there. */
+  stage: Schema.optional(IssueStateStage),
+  color: Schema.optional(TrimmedNonEmptyString),
 });
 export type IssueState = typeof IssueState.Type;
 

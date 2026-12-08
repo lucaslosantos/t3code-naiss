@@ -49,6 +49,8 @@ export const LinearWorkflowState = Schema.Struct({
   name: Schema.String,
   /** The type of the state. One of "triage", "backlog", "unstarted", "started", "completed", "canceled", "duplicate". */
   type: Schema.String,
+  /** The state's UI color as a HEX string. */
+  color: Schema.String,
   /** The position of the state in the team's workflow. States are displayed in ascending order of position within their type group. */
   position: Shared.Float
 })
@@ -253,7 +255,7 @@ export const T3Issues = GraphQL.query("T3Issues", {
     fragments: [
       { name: "LinearIssue", body: ["on Issue{id identifier number title url createdAt updatedAt completedAt canceledAt state{...LinearWorkflowState}team{key}creator{...LinearUser}botActor{...LinearBot}assignee{...LinearUser}labels{nodes{...LinearLabel}}}"] },
       { name: "LinearPageInfo", body: ["on PageInfo{hasNextPage endCursor}"] },
-      { name: "LinearWorkflowState", body: ["on WorkflowState{id name type position}"] },
+      { name: "LinearWorkflowState", body: ["on WorkflowState{id name type color position}"] },
       { name: "LinearUser", body: ["on User{id name displayName email avatarUrl}"] },
       { name: "LinearBot", body: ["on ActorBot{name userDisplayName avatarUrl}"] },
       { name: "LinearLabel", body: ["on IssueLabel{id name color}"] }
@@ -407,7 +409,7 @@ export const T3Issue = GraphQL.query("T3Issue", {
     ],
     fragments: [
       { name: "LinearIssue", body: ["on Issue{id identifier number title url createdAt updatedAt completedAt canceledAt state{...LinearWorkflowState}team{key}creator{...LinearUser}botActor{...LinearBot}assignee{...LinearUser}labels{nodes{...LinearLabel}}}"] },
-      { name: "LinearWorkflowState", body: ["on WorkflowState{id name type position}"] },
+      { name: "LinearWorkflowState", body: ["on WorkflowState{id name type color position}"] },
       { name: "LinearComment", body: ["on Comment{id body createdAt url user{...LinearUser}botActor{...LinearBot}reactions{...LinearReaction}}"] },
       { name: "LinearPageInfo", body: ["on PageInfo{hasNextPage endCursor}"] },
       { name: "LinearReaction", body: ["on Reaction{id emoji user{...LinearUser}}"] },
@@ -548,7 +550,7 @@ export const T3Team = GraphQL.query("T3Team", {
       { name: "issueLabels", body: ["(first:250 filter:{team:{null:true}}){nodes{...LinearTeamLabel}pageInfo{...LinearPageInfo}}"] }
     ],
     fragments: [
-      { name: "LinearWorkflowState", body: ["on WorkflowState{id name type position}"] },
+      { name: "LinearWorkflowState", body: ["on WorkflowState{id name type color position}"] },
       { name: "LinearPageInfo", body: ["on PageInfo{hasNextPage endCursor}"] },
       { name: "LinearTeamLabel", body: ["on IssueLabel{...LinearLabel description}"] },
       { name: "LinearUser", body: ["on User{id name displayName email avatarUrl}"] },
