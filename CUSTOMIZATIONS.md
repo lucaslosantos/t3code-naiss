@@ -2,6 +2,8 @@
 
 Newest first. Each entry: date, what changed (plain words), merge commit.
 
+- 2026-12-08: The issue picker opens with ⌘I instead of ⌘E. (merge a1008de699)
+
 - 2026-12-08: A Linear button next to the model picker (or ⌘E) lets you search your project's open issues and pick one, like Conductor: the issue's link and title go at the top of your message and the issue is linked to the thread. Pick it again to remove it. (merge 92799abd40)
 
 - 2026-11-26: The pull request bar above the right panel follows the branch you're on: it shows that branch's pull request, or the thread's linked one while it's still open, so it matches the details panel and no longer shows an old merged pull request (with a Continue that can't run) on a new branch that has none yet. (merges 7d936d41e4, 692987d2c6)
