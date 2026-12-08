@@ -2,6 +2,8 @@
 
 Newest first. Each entry: date, what changed (plain words), merge commit.
 
+- 2026-12-08: Linear issues show their status the way Linear does, with Linear's shapes and your workspace's own colors (to-do blue, in progress yellow, backlog dashed grey), everywhere issues appear. GitHub issues are unchanged. (merge 60a9b4d562)
+
 - 2026-12-08: The issue picker opens with ⌘I instead of ⌘E. (merge a1008de699)
 
 - 2026-12-08: A Linear button next to the model picker (or ⌘E) lets you search your project's open issues and pick one, like Conductor: the issue's link and title go at the top of your message and the issue is linked to the thread. Pick it again to remove it. (merge 92799abd40)
