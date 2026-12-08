@@ -25,6 +25,7 @@ const state = (name: string, type: string, position = 0) => ({
   id: `st_${name.toLowerCase().replaceAll(" ", "-")}`,
   name,
   type,
+  color: "#5e6ad2",
   position,
 });
 
@@ -280,8 +281,22 @@ describe("LinearIssueTracker", () => {
       });
       expect(page.nextCursor).toBe("cur_2");
       expect(page.items.map((item) => [item.key, item.displayKey, item.state])).toEqual([
-        ["ENG-2", "ENG-2", { category: "closed", name: "Done", closeReason: "completed" }],
-        ["ENG-1", "ENG-1", { category: "open", name: "In Progress" }],
+        [
+          "ENG-2",
+          "ENG-2",
+          {
+            category: "closed",
+            name: "Done",
+            closeReason: "completed",
+            stage: "completed",
+            color: "#5e6ad2",
+          },
+        ],
+        [
+          "ENG-1",
+          "ENG-1",
+          { category: "open", name: "In Progress", stage: "started", color: "#5e6ad2" },
+        ],
       ]);
       // A listing carries no comment totals, whatever the row's position.
       expect(page.items.map((item) => item.commentCount)).toEqual([0, 0]);

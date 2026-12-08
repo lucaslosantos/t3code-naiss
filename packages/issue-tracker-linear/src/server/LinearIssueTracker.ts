@@ -15,6 +15,7 @@ import {
   type IssueReaction,
   type IssueReactionContent,
   type IssueState,
+  IssueStateStage,
   type IssueTemplate,
   type IssueViewerPermissions,
   type StandaloneIssueTrackerDescriptor,
@@ -126,10 +127,17 @@ function parseIdentifier(key: string): string | null {
   return /^[A-Za-z][A-Za-z0-9]*-[1-9]\d*$/.test(key.trim()) ? key.trim().toUpperCase() : null;
 }
 
+const isIssueStateStage = Schema.is(IssueStateStage);
+
 function toState(state: LinearApi.LinearWorkflowState): IssueState {
+  // Fork-only: carry Linear's stage and colour so the app draws states as Linear does.
+  const look = {
+    ...(isIssueStateStage(state.type) ? { stage: state.type } : {}),
+    ...(/^#[0-9a-f]{3,8}$/i.test(state.color) ? { color: state.color } : {}),
+  };
   return CLOSED_STATE_TYPES.includes(state.type)
-    ? { category: "closed", name: state.name, closeReason: state.type }
-    : { category: "open", name: state.name };
+    ? { category: "closed", name: state.name, closeReason: state.type, ...look }
+    : { category: "open", name: state.name, ...look };
 }
 
 /**

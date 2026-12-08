@@ -16,6 +16,7 @@ fragment LinearWorkflowState on WorkflowState {
   id
   name
   type
+  color
   position
 }
 

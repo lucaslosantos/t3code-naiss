@@ -8,6 +8,7 @@ import { getSourceControlPresentationForKind } from "~/sourceControlPresentation
 
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { PULL_REQUEST_STATE_PRESENTATION } from "../pullRequest/pullRequestIcons";
+import { trackerStatePresentation } from "./yours/trackerStatePresentation";
 
 export const IssueGlyph = { issue: CircleDotIcon } as const;
 
@@ -31,6 +32,9 @@ export function issueTrackerPresentation(tracker: IssueTrackerKind | string) {
  * so a workflow tracker's "In Review" reads as itself.
  */
 export function issueStatePresentation(state: IssueState) {
+  // Fork-only: a tracker that says how its states look (Linear) is drawn its own way.
+  const trackerLook = trackerStatePresentation(state);
+  if (trackerLook !== null) return trackerLook;
   if (state.category === "open") {
     return {
       ...PULL_REQUEST_STATE_PRESENTATION.open,
