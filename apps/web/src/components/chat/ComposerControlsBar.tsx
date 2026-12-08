@@ -14,6 +14,7 @@ import {
 import {
   type EnvironmentId,
   type ModelSelection,
+  type ProjectId,
   type ProviderDriverKind,
   type ProviderInstanceId,
   type RuntimeMode,
@@ -31,6 +32,7 @@ import {
 } from "./ComposerModelEffort";
 import type { useComposerProviderModel } from "./useComposerProviderModel";
 import { resolveComposerControlsOwnership } from "./composerControlsOwnership";
+import { ComposerIssuePicker } from "./yours/ComposerIssuePicker";
 
 /**
  * The composer footer controls: the model picker (which also holds effort, speed and
@@ -46,6 +48,7 @@ export function ComposerControlsBar(props: {
   routeKind: ChatComposerProps["routeKind"];
   routeThreadRef: ChatComposerProps["routeThreadRef"];
   draftId: ChatComposerProps["draftId"];
+  activeProjectId: ProjectId | null;
   selectedProvider: ProviderDriverKind;
   selectedInstanceId: ProviderInstanceId;
   selectedModel: string;
@@ -266,6 +269,15 @@ export function ComposerControlsBar(props: {
   ) : (
     <>
       {composerModelPicker}
+      <ComposerIssuePicker
+        environmentId={environmentId}
+        projectId={props.activeProjectId}
+        routeKind={routeKind}
+        routeThreadRef={routeThreadRef}
+        draftId={draftId}
+        size={controlSize}
+        onPromptEdit={onPromptEdit}
+      />
 
       <>
         {restingBlockDefs.map((def, index) => {

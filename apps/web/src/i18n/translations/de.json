@@ -12609,5 +12609,10 @@
   ],
   "c50d455210682a28": "Neuer Ablauf",
   "d8aaf932f90429c4": "Diesen Befehl an den Anfang der Warteschlange verschieben ({shortcut})",
-  "425ab15036aec8a4": "Diesen Befehl an den Anfang der Warteschlange verschieben"
+  "425ab15036aec8a4": "Diesen Befehl an den Anfang der Warteschlange verschieben",
+  "4b2bd764f3bc32d3": "Composer: Issue",
+  "9f2ad7b91bc243a2": "Verbinde Linear unter Einstellungen → Issue-Tracker, um hier Issues auszuwählen.",
+  "59319a2f40023e3e": "Issues werden geladen…",
+  "8bce3594d1b1e255": "Nach Issue-Nummer, Titel oder Beschreibung suchen",
+  "3db95c40e50f5bf8": "Keine offenen Issues gefunden."
 }

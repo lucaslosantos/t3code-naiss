@@ -31,6 +31,11 @@ export function composerShortcutCommands(
     "composer.branch": ({ event }) => {
       if (!event.repeat) branchToolbarRef.current?.openBranchPicker();
     },
+    // Fork-only: with no issue picker shown, ⌘E falls through to the editor (inline code).
+    "composer.issue": ({ event }) => {
+      if (event.repeat) return;
+      if (composerRef.current?.openControl("composer.issue") !== true) return false;
+    },
     "composer.previousWorktree": ({ event }) => {
       if (!event.repeat) branchToolbarRef.current?.usePreviousWorktree();
     },

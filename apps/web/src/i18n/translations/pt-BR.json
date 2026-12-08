@@ -12609,5 +12609,10 @@
   ],
   "c50d455210682a28": "Novo fluxo",
   "d8aaf932f90429c4": "Mover este comando para o início da fila ({shortcut})",
-  "425ab15036aec8a4": "Mover este comando para o início da fila"
+  "425ab15036aec8a4": "Mover este comando para o início da fila",
+  "4b2bd764f3bc32d3": "Compositor: Issue",
+  "9f2ad7b91bc243a2": "Conecte o Linear em Configurações → Rastreadores de issues para escolher issues aqui.",
+  "59319a2f40023e3e": "Carregando issues…",
+  "8bce3594d1b1e255": "Pesquise por número, título ou descrição da issue",
+  "3db95c40e50f5bf8": "Nenhuma issue aberta encontrada."
 }
