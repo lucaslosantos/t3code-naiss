@@ -12618,5 +12618,10 @@
   ],
   "c50d455210682a28": "New workflow",
   "d8aaf932f90429c4": "Move this command to the front of the queue ({shortcut})",
-  "425ab15036aec8a4": "Move this command to the front of the queue"
+  "425ab15036aec8a4": "Move this command to the front of the queue",
+  "4b2bd764f3bc32d3": "Composer: Issue",
+  "9f2ad7b91bc243a2": "Connect Linear in Settings → Issue trackers to pick issues here.",
+  "59319a2f40023e3e": "Loading issues…",
+  "8bce3594d1b1e255": "Search by issue number, title, or description",
+  "3db95c40e50f5bf8": "No open issues found."
 }

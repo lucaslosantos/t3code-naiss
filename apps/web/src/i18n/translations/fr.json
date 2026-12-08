@@ -12609,5 +12609,10 @@
   ],
   "c50d455210682a28": "Nouveau flux",
   "d8aaf932f90429c4": "Placer cette commande en tête de la file d’attente ({shortcut})",
-  "425ab15036aec8a4": "Placer cette commande en tête de la file d’attente"
+  "425ab15036aec8a4": "Placer cette commande en tête de la file d’attente",
+  "4b2bd764f3bc32d3": "Compositeur : Ticket",
+  "9f2ad7b91bc243a2": "Connectez Linear dans Réglages → Suivi des tickets pour choisir des tickets ici.",
+  "59319a2f40023e3e": "Chargement des tickets…",
+  "8bce3594d1b1e255": "Rechercher par numéro, titre ou description du ticket",
+  "3db95c40e50f5bf8": "Aucun ticket ouvert trouvé."
 }

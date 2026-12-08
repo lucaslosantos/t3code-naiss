@@ -12604,5 +12604,10 @@
   ],
   "c50d455210682a28": "Nuevo flujo",
   "d8aaf932f90429c4": "Mover este comando al principio de la cola ({shortcut})",
-  "425ab15036aec8a4": "Mover este comando al principio de la cola"
+  "425ab15036aec8a4": "Mover este comando al principio de la cola",
+  "4b2bd764f3bc32d3": "Compositor: Issue",
+  "9f2ad7b91bc243a2": "Conecta Linear en Ajustes → Gestores de issues para elegir issues aquí.",
+  "59319a2f40023e3e": "Cargando issues…",
+  "8bce3594d1b1e255": "Busca por número, título o descripción del issue",
+  "3db95c40e50f5bf8": "No se encontraron issues abiertos."
 }
