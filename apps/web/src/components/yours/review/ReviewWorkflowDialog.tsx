@@ -91,11 +91,11 @@ function ReviewWorkflowForm({
   const submit = (event: FormEvent) => {
     event.preventDefault();
     if (name.trim() === "") {
-      setError(gt("Name is required."));
+      setError(gt`Name is required.`);
       return;
     }
     if (prompt.trim() === "") {
-      setError(gt("Prompt is required."));
+      setError(gt`Prompt is required.`);
       return;
     }
     onSave(
@@ -198,7 +198,7 @@ function ReviewWorkflowForm({
                   type="button"
                   size="icon-sm"
                   variant="ghost-muted"
-                  aria-label={gt("Remove model")}
+                  aria-label={gt`Remove model`}
                   disabled={reviewers.length === 1}
                   onClick={() => setReviewers((current) => current.filter((_, at) => at !== index))}
                 >

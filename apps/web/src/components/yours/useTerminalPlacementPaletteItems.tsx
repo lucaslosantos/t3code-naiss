@@ -8,9 +8,9 @@ import { TERMINAL_PLACEMENTS } from "./terminalPlacement.logic";
 import { useRouteThreadRef } from "./useRouteThreadRef";
 
 const PALETTE_TITLES = {
-  right: msg("Move terminal to the right panel"),
-  bottom: msg("Move terminal to the bottom"),
-  sidebar: msg("Move terminal to the sidebar"),
+  right: msg`Move terminal to the right panel`,
+  bottom: msg`Move terminal to the bottom`,
+  sidebar: msg`Move terminal to the sidebar`,
 } as const;
 
 /** "Move terminal to …" actions for every placement but the current one. */

@@ -5,11 +5,11 @@ import type { ScopedThreadRef } from "@t3tools/contracts";
 
 import {
   hasUnseenCompletion,
-  resolveSidebarRowStatus,
-  resolveSidebarThreadStatus,
-  resolveWorkingStartedAt,
-  type SidebarThreadStatus,
-} from "../../Sidebar.logic";
+  resolveThreadListRowStatus as resolveSidebarRowStatus,
+  resolveThreadListStatus as resolveSidebarThreadStatus,
+  type ThreadListStatus as SidebarThreadStatus,
+} from "@t3tools/client-runtime/state/thread-status";
+import { resolveWorkingStartedAt } from "../../Sidebar.logic";
 
 export type SubagentStatus = "working" | "attention" | "failed" | "done" | "idle";
 

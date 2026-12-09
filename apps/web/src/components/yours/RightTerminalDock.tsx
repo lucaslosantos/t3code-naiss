@@ -157,7 +157,7 @@ function RightTerminalDock(props: {
         <div
           role="separator"
           aria-orientation="horizontal"
-          aria-label={gt("Resize terminal")}
+          aria-label={gt`Resize terminal`}
           className="absolute inset-x-0 -top-1 z-20 h-2 cursor-row-resize touch-none after:absolute after:inset-x-0 after:top-1/2 after:h-px after:transition-colors hover:after:bg-foreground/25 any-pointer-coarse:-top-2 any-pointer-coarse:h-4"
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
@@ -224,7 +224,7 @@ function RightTerminalDockHeader(props: {
   const tabs = dockTerminalTabs(
     terminalUiState,
     labelFor,
-    gt("Run", { $context: "terminal tab that runs project scripts" }),
+    gt({ context: "terminal tab that runs project scripts" })`Run`,
   );
 
   const activate = (tab: DockTerminalTab) => {
@@ -261,7 +261,7 @@ function RightTerminalDockHeader(props: {
         <TooltipTrigger
           render={
             <Button
-              aria-label={props.collapsed ? gt("Expand terminal") : gt("Collapse terminal")}
+              aria-label={props.collapsed ? gt`Expand terminal` : gt`Collapse terminal`}
               aria-expanded={!props.collapsed}
               size="icon-xs"
               variant="ghost-muted"
@@ -277,7 +277,7 @@ function RightTerminalDockHeader(props: {
       </Tooltip>
       <div
         role="tablist"
-        aria-label={gt("Terminals")}
+        aria-label={gt`Terminals`}
         className="flex h-full min-w-0 items-stretch overflow-x-auto [scrollbar-width:none]"
       >
         {tabs.map((tab) => (
@@ -303,7 +303,7 @@ function RightTerminalDockHeader(props: {
             </button>
             <button
               type="button"
-              aria-label={gt("Close {name}", { name: tab.label })}
+              aria-label={gt`Close ${{ name: tab.label }}`}
               disabled={!canOperate}
               className={cn(
                 "flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-sm text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:opacity-100 disabled:hidden",
@@ -326,7 +326,7 @@ function RightTerminalDockHeader(props: {
         <TooltipTrigger
           render={
             <Button
-              aria-label={gt("New terminal")}
+              aria-label={gt`New terminal`}
               className="shrink-0"
               disabled={!canOperate}
               size="icon-xs"
@@ -371,9 +371,7 @@ function RunScriptControl(props: {
       : undefined) ?? primaryProjectScript(runnable);
   const gt = useGT();
   if (!primary) return null;
-  const runLabel = props.busy
-    ? gt("Stop the running script")
-    : gt("Run {script}", { script: primary.name });
+  const runLabel = props.busy ? gt`Stop the running script` : gt`Run ${{ script: primary.name }}`;
   return (
     <div className="ms-0.5 flex shrink-0 items-center">
       <Tooltip>
@@ -401,7 +399,7 @@ function RunScriptControl(props: {
         <MenuTrigger
           render={
             <Button
-              aria-label={gt("Choose a script to run")}
+              aria-label={gt`Choose a script to run`}
               disabled={!props.canOperate}
               size="icon-xs"
               variant="ghost-muted"

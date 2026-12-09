@@ -30,7 +30,7 @@ export function TerminalPlacementSettingsRow() {
       resetAction={
         placement !== defaultPlacement ? (
           <SettingResetButton
-            ariaLabel={gt("Reset terminal position to default")}
+            ariaLabel={gt`Reset terminal position to default`}
             onClick={() => setTerminalPlacement(defaultPlacement, null)}
           />
         ) : null
@@ -43,18 +43,14 @@ export function TerminalPlacementSettingsRow() {
               if (isTerminalPlacement(value)) setTerminalPlacement(value, null);
             }}
           >
-            <SelectTrigger
-              size="sm"
-              className="w-full min-w-0"
-              aria-label={gt("Terminal position")}
-            >
+            <SelectTrigger size="sm" className="w-full min-w-0" aria-label={gt`Terminal position`}>
               <SelectValue>{m(TERMINAL_PLACEMENT_LABELS[placement])}</SelectValue>
             </SelectTrigger>
             <SelectPopup align="end" alignItemWithTrigger={false}>
               {TERMINAL_PLACEMENTS.map((value) => (
                 <SelectItem key={value} value={value}>
                   {m(TERMINAL_PLACEMENT_LABELS[value])}
-                  {value === defaultPlacement ? ` ${gt("(default)")}` : ""}
+                  {value === defaultPlacement ? ` ${gt`(default)`}` : ""}
                 </SelectItem>
               ))}
             </SelectPopup>

@@ -181,9 +181,9 @@ function IssuePicker({
   const status = list.error
     ? list.error
     : noTracker
-      ? gt("Connect Linear in Settings → Issue trackers to pick issues here.")
+      ? gt`Connect Linear in Settings → Issue trackers to pick issues here.`
       : data === null
-        ? gt("Loading issues…")
+        ? gt`Loading issues…`
         : null;
 
   return (
@@ -208,7 +208,7 @@ function IssuePicker({
             <ComboboxTrigger
               render={<ComposerControl size={size} />}
               className="min-w-0 shrink"
-              aria-label={picked ? picked.displayKey : gt("Link an issue")}
+              aria-label={picked ? picked.displayKey : gt`Link an issue`}
               data-composer-shortcut="composer.issue"
             />
           }
@@ -217,13 +217,13 @@ function IssuePicker({
           {picked ? <ComposerContextLabel>{picked.displayKey}</ComposerContextLabel> : null}
         </TooltipTrigger>
         <TooltipPopup>
-          {picked ? picked.title : gt("Link an issue")}
+          {picked ? picked.title : gt`Link an issue`}
           {shortcutLabel ? ` · ${shortcutLabel}` : null}
         </TooltipPopup>
       </Tooltip>
       <ComboboxPopup {...menuProps} side="top" align="end" className="flex w-104 flex-col">
         <ComboboxSearchInput
-          placeholder={gt("Search by issue number, title, or description")}
+          placeholder={gt`Search by issue number, title, or description`}
           value={query}
           onChange={(event) => setQuery(event.target.value)}
         />

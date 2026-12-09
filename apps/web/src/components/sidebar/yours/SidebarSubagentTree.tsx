@@ -17,7 +17,7 @@ import {
   WorkingDuration,
   type SidebarTopStatus,
 } from "../SidebarThreadRow";
-import { useGT } from "gt-react";
+import { part, plural, useGT } from "gt-react";
 import { useHasSubagents, useSubagentTree } from "./subagentTree.state";
 import {
   countSubagents,
@@ -32,13 +32,15 @@ const EXPANDED_KEY_PREFIX = "t3code:sidebar:subagents-expanded:";
 const StoredExpanded = Schema.NullOr(Schema.Boolean);
 
 const topStatusOf = (node: SubagentNode, gt: GT): SidebarTopStatus | null =>
-  resolveSidebarTopStatus({
-    status: node.rowStatus,
-    goalActive: node.goalActive,
-    isWoke: false,
-    isUnread: node.unread,
+  resolveSidebarTopStatus(
+    {
+      status: node.rowStatus,
+      goalActive: node.goalActive,
+      isWoke: false,
+      isUnread: node.unread,
+    },
     gt,
-  });
+  );
 
 // Most urgent first, like the card's own status precedence.
 const SUMMARY_ORDER: ReadonlyArray<SidebarTopStatus["icon"]> = [
@@ -216,9 +218,13 @@ function SubagentDisclosure(props: TreeProps & { nodes: ReadonlyArray<SubagentNo
           )}
         />
         <span className="shrink-0 tabular-nums">
-          {gt("{count, plural, one {{count} subagent} other {{count} subagents}}", {
-            count: total,
-          })}
+          {gt`${plural(
+            { count: total },
+            {
+              one: part`${{ count: total }} subagent`,
+              other: part`${{ count: total }} subagents`,
+            },
+          )}`}
         </span>
         {summary !== null && summary.length > 0 ? (
           // Glyph and count per state, most urgent first; the words are for screen readers.
@@ -268,7 +274,7 @@ function SubagentList(props: {
   const gt = useGT();
   return (
     // Preflight strips list styling, which drops list semantics in Safari; role restores them.
-    <ul id={props.id} role="list" aria-label={gt("Subagents")} className={props.className}>
+    <ul id={props.id} role="list" aria-label={gt`Subagents`} className={props.className}>
       {props.nodes.map((node) => (
         <SubagentItem
           key={node.key}
@@ -295,7 +301,7 @@ function SubagentItem(props: {
     resolveSubagentExpanded(stored, node.children, subagentTreeContains(node.children, routeKey));
   const isRoute = node.key === routeKey;
   const gt = useGT();
-  const title = node.title.trim() || gt("Subagent");
+  const title = node.title.trim() || gt`Subagent`;
   const topStatus = topStatusOf(node, gt);
   return (
     <li
@@ -356,9 +362,7 @@ function SubagentItem(props: {
             type="button"
             aria-expanded={expanded}
             aria-controls={expanded ? listId : undefined}
-            aria-label={
-              expanded ? gt("Collapse {title}", { title }) : gt("Expand {title}", { title })
-            }
+            aria-label={expanded ? gt`Collapse ${{ title }}` : gt`Expand ${{ title }}`}
             onClick={(event) => {
               event.stopPropagation();
               setStored(!expanded);

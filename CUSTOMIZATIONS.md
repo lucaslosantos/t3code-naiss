@@ -2,6 +2,8 @@
 
 Newest first. Each entry: date, what changed (plain words), merge commit.
 
+- 2026-12-09: Updated to the official version (fcfda55538). Your sidebar sections are now the official thread groups, which agents and your phone can see too, but they keep your tinted backgrounds, colors, and icons (click a group's icon to change them); existing sections were moved over automatically. The compact-cards switch is replaced by the official row editor (Settings → Appearance → Sidebar thread rows), which now starts on your 2-line layout. (merge MERGE_SHA)
+
 - 2026-12-08: Linear issues show their status the way Linear does, with Linear's shapes and your workspace's own colors (to-do blue, in progress yellow, backlog dashed grey), everywhere issues appear. GitHub issues are unchanged. (merge 60a9b4d562)
 
 - 2026-12-08: The issue picker opens with ⌘I instead of ⌘E. (merge a1008de699)
