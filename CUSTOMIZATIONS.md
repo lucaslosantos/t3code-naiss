@@ -2,6 +2,8 @@
 
 Newest first. Each entry: date, what changed (plain words), merge commit.
 
+- 2026-12-09: Review workflows are saved in the machine's settings instead of the app's browser storage, so a cleared storage can't lose them again and every window and device sees the same list. Workflows still in browser storage move over on their own. "review trio" for mobile-app was restored from its last run. (merge MERGE_SHA)
+
 - 2026-12-09: Updated to the official version (fcfda55538). Your sidebar sections are now the official thread groups, which agents and your phone can see too, but they keep your tinted backgrounds, colors, and icons (click a group's icon to change them); existing sections were moved over automatically. The compact-cards switch is replaced by the official row editor (Settings → Appearance → Sidebar thread rows), which now starts on your 2-line layout. (merge b97ec4f668)
 
 - 2026-12-08: Linear issues show their status the way Linear does, with Linear's shapes and your workspace's own colors (to-do blue, in progress yellow, backlog dashed grey), everywhere issues appear. GitHub issues are unchanged. (merge 60a9b4d562)

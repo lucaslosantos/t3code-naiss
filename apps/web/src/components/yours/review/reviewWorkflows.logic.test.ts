@@ -1,4 +1,4 @@
-import type { ProviderInstanceId } from "@t3tools/contracts";
+import { ReviewWorkflows, type ProviderInstanceId } from "@t3tools/contracts";
 import { Schema } from "effect";
 import { describe, expect, it } from "vite-plus/test";
 
@@ -7,7 +7,6 @@ import {
   defaultReviewWorkflow,
   deleteReviewWorkflowIn,
   EMPTY_REVIEW_WORKFLOWS,
-  ReviewWorkflows,
   saveReviewWorkflowIn,
   withStandardWorkflow,
   type ReviewWorkflow,
