@@ -9,7 +9,7 @@ import { useRouteThreadRef } from "../useRouteThreadRef";
 import { nextForYou } from "./mascotHerd.logic";
 import { requestNextUnread, useMascotHerd } from "./mascotHerd.state";
 
-const TITLE = msg("Go to next unread thread");
+const TITLE = msg`Go to next unread thread`;
 
 /** "Go to next unread thread", while one wants you. The companion flies there when it's on screen. */
 export function useNextUnreadPaletteItems(): CommandPaletteActionItem[] {

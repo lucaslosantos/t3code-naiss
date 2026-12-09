@@ -115,7 +115,7 @@ function ProjectReviewRow({
   };
   const { state, save, remove } = useProjectReviewWorkflows(thread.environmentId, shell.projectId, {
     id: STANDARD_WORKFLOW_ID,
-    name: gt("Standard", { $context: "name of the built-in review workflow" }),
+    name: gt({ context: "name of the built-in review workflow" })`Standard`,
     prompt: STANDARD_REVIEW_PROMPT,
     afterReview: "",
     reviewers: [threadModel],
@@ -140,7 +140,7 @@ function ProjectReviewRow({
   const failed = (result: Parameters<typeof squashAtomCommandFailure>[0]) =>
     toastManager.add({
       type: "error",
-      title: gt("Could not request the review"),
+      title: gt`Could not request the review`,
       description: thrownErrorMessage(squashAtomCommandFailure(result), m) ?? undefined,
     });
 
@@ -181,8 +181,8 @@ function ProjectReviewRow({
     }
     toastManager.add({
       type: "success",
-      title: gt("{name} review requested", { name: workflow.name }),
-      description: gt("The agent starts the reviewers and merges what they find."),
+      title: gt`${{ name: workflow.name }} review requested`,
+      description: gt`The agent starts the reviewers and merges what they find.`,
     });
   };
 
@@ -195,7 +195,7 @@ function ProjectReviewRow({
     if (missing.length > 0) {
       toastManager.add({
         type: "error",
-        title: gt("Some models are not available here"),
+        title: gt`Some models are not available here`,
         description: missing
           .map((reviewer) => entryFor(reviewer.instanceId)?.displayName ?? reviewer.instanceId)
           .join(", "),
@@ -212,7 +212,7 @@ function ProjectReviewRow({
     <>
       <div
         role="group"
-        aria-label={gt("Review workflows")}
+        aria-label={gt`Review workflows`}
         className={THREAD_DETAILS_PANEL_SPLIT_GROUP_CLASS}
         ref={anchorRef}
       >
@@ -224,7 +224,7 @@ function ProjectReviewRow({
                 variant="ghost"
                 part="primary"
                 panel
-                aria-label={gt("Run {name} review", { name: primary.name })}
+                aria-label={gt`Run ${{ name: primary.name }} review`}
                 aria-disabled={running || undefined}
                 onClick={() => void run(primary)}
               />
@@ -243,7 +243,7 @@ function ProjectReviewRow({
               <ReviewerIcons workflow={primary} entryFor={entryFor} />
             </span>
           </TooltipTrigger>
-          <TooltipPopup side="top">{gt("Run {name} review", { name: primary.name })}</TooltipPopup>
+          <TooltipPopup side="top">{gt`Run ${{ name: primary.name }} review`}</TooltipPopup>
         </Tooltip>
         <span aria-hidden="true" className={THREAD_DETAILS_PANEL_SPLIT_SEPARATOR_CLASS} />
         <Menu open={menuOpen} onOpenChange={setMenuOpen}>
@@ -254,7 +254,7 @@ function ProjectReviewRow({
                 variant="ghost"
                 part="secondary"
                 panel
-                aria-label={gt("Review workflows")}
+                aria-label={gt`Review workflows`}
               />
             }
           >
@@ -284,7 +284,7 @@ function ProjectReviewRow({
                       variant="ghost"
                       size="icon-xs"
                       className="size-6"
-                      aria-label={gt("Edit {name}", { name: workflow.name })}
+                      aria-label={gt`Edit ${{ name: workflow.name }}`}
                       onPointerDown={(event) => {
                         event.preventDefault();
                         event.stopPropagation();

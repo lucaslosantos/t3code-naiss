@@ -63,10 +63,10 @@ function BranchPrRow({
   const gt = useGT();
   const tone = pr.state === "open" && pr.isDraft ? "draft" : pr.state;
   const label = {
-    open: gt("Open"),
-    draft: gt("Draft"),
-    merged: gt("Merged"),
-    closed: gt("Closed"),
+    open: gt`Open`,
+    draft: gt`Draft`,
+    merged: gt`Merged`,
+    closed: gt`Closed`,
   }[tone];
   return (
     <PrRow tone={tone}>
@@ -117,17 +117,17 @@ function LinkedActions({
     .find((layer) => layer.state !== "merged");
   const checks = classifyPullRequestChecks(detail.checks);
   const blocked = prerequisite
-    ? gt("Merge #{number} first", { number: prerequisite.number })
+    ? gt`Merge #${{ number: prerequisite.number }} first`
     : sharedSummary?.reviewDecision === "changes-requested"
-      ? gt("Changes requested")
+      ? gt`Changes requested`
       : sharedSummary?.reviewDecision === "review-required"
-        ? gt("Review required")
+        ? gt`Review required`
         : checks === "pending"
-          ? gt("Checks running")
+          ? gt`Checks running`
           : checks === "failing"
-            ? gt("Checks failing")
+            ? gt`Checks failing`
             : detail.rebaseRequired
-              ? gt("Update required")
+              ? gt`Update required`
               : null;
   const action = resolveThreadPanelPullRequestAction(detail);
   const ready =
@@ -137,10 +137,10 @@ function LinkedActions({
     detailQuery.isSuccess &&
     (!detail.capabilities.stacks || stackQuery.isFresh);
   const labels = {
-    resolve: gt("Resolve conflicts"),
-    fix: gt("Fix checks"),
-    ready: gt("Mark ready"),
-    merge: gt("Merge"),
+    resolve: gt`Resolve conflicts`,
+    fix: gt`Fix checks`,
+    ready: gt`Mark ready`,
+    merge: gt`Merge`,
   };
   const prompts = {
     resolve: "Resolve the merge conflicts for",
@@ -150,15 +150,15 @@ function LinkedActions({
       "Verify required checks, reviews and stack dependencies, then merge this pull request if ready:",
   };
   const state = ((): { tone: RowTone; label: string } => {
-    if (detail.state === "merged") return { tone: "merged", label: gt("Merged") };
-    if (detail.state === "closed") return { tone: "closed", label: gt("Closed") };
-    if (detail.mergeability === "conflicting") return { tone: "danger", label: gt("Conflicts") };
-    if (detail.isInMergeQueue) return { tone: "blocked", label: gt("Queued") };
-    if (checks === "failing") return { tone: "danger", label: gt("Checks failing") };
+    if (detail.state === "merged") return { tone: "merged", label: gt`Merged` };
+    if (detail.state === "closed") return { tone: "closed", label: gt`Closed` };
+    if (detail.mergeability === "conflicting") return { tone: "danger", label: gt`Conflicts` };
+    if (detail.isInMergeQueue) return { tone: "blocked", label: gt`Queued` };
+    if (checks === "failing") return { tone: "danger", label: gt`Checks failing` };
     if (blocked) return { tone: "blocked", label: blocked };
-    if (detail.isDraft) return { tone: "draft", label: gt("Draft") };
-    if (ready) return { tone: "ready", label: gt("Ready to merge") };
-    return { tone: "open", label: gt("Open") };
+    if (detail.isDraft) return { tone: "draft", label: gt`Draft` };
+    if (ready) return { tone: "ready", label: gt`Ready to merge` };
+    return { tone: "open", label: gt`Open` };
   })();
   return (
     <PrRow tone={state.tone}>
@@ -236,7 +236,7 @@ export function WorktreePrBar({ thread, projectId, pr: branchPr, branch, onPromp
         <GroupSeparator />
         <Menu>
           <MenuTrigger
-            aria-label={gt("Pull request options")}
+            aria-label={gt`Pull request options`}
             render={<Button size="compact" variant="outline" />}
           >
             <ChevronDownIcon />
@@ -285,7 +285,7 @@ export function WorktreePrBar({ thread, projectId, pr: branchPr, branch, onPromp
           }
         >
           <PullRequestGlyph.pullRequest />
-          {gt("Create PR")}
+          {gt`Create PR`}
         </Button>
       </div>
     </PrRow>

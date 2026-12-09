@@ -52,8 +52,8 @@ export function ContinueWorktreeButton({ thread }: { thread: ScopedThreadRef }) 
       toastManager.add(
         stackedThreadToast({
           type: "success",
-          title: gt("Continuing on {branch}", { branch: refName }),
-          description: gt("Fresh from the latest {base}.", { base: baseRefName }),
+          title: gt`Continuing on ${{ branch: refName }}`,
+          description: gt`Fresh from the latest ${{ base: baseRefName }}.`,
         }),
       );
       return;
@@ -63,7 +63,7 @@ export function ContinueWorktreeButton({ thread }: { thread: ScopedThreadRef }) 
     toastManager.add(
       stackedThreadToast({
         type: "error",
-        title: gt("Couldn't continue."),
+        title: gt`Couldn't continue.`,
         description: isGitCommandError(error)
           ? error.detail
           : (thrownErrorMessage(error, m) ?? undefined),
@@ -76,12 +76,12 @@ export function ContinueWorktreeButton({ thread }: { thread: ScopedThreadRef }) 
       size="compact"
       variant="outline"
       disabled={pending}
-      title={gt("Start a new branch from the latest main in this worktree")}
+      title={gt`Start a new branch from the latest main in this worktree`}
       onClick={() => void run()}
       data-worktree-pr-continue
     >
       <FastForwardIcon />
-      {gt("Continue")}
+      {gt`Continue`}
     </Button>
   );
 }

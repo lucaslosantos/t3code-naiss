@@ -78,3 +78,13 @@ export const SidebarCustomSections = Schema.Array(Schema.Unknown).pipe(
     }),
   ),
 );
+
+/** Fork-only: a thread group's color and icon. The color stays a plain string, like a section's. */
+export const ThreadGroupLook = Schema.Struct({
+  color: Schema.String,
+  icon: Schema.optionalKey(SidebarSectionIcon),
+});
+export type ThreadGroupLook = typeof ThreadGroupLook.Type;
+
+export const ThreadGroupLooks = Schema.Record(Schema.String, ThreadGroupLook);
+export type ThreadGroupLooks = typeof ThreadGroupLooks.Type;

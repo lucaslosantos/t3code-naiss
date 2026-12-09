@@ -53,7 +53,7 @@ export function TerminalPlacementMenu(props: {
   const CurrentIcon = TERMINAL_PLACEMENT_ICONS[props.current];
   const gt = useGT();
   const m = useMessages();
-  const label = gt("Move terminal");
+  const label = gt`Move terminal`;
   return (
     <Menu>
       <Tooltip>

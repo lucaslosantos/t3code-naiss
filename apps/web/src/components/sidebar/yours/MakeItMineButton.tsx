@@ -37,10 +37,8 @@ export const MakeItMineButton = memo(function MakeItMineButton() {
     if (project === null) {
       toastManager.add({
         type: "warning",
-        title: gt("Your T3 Code folder isn’t a project yet"),
-        description: gt("Add the “{folder}” folder as a project, then try again.", {
-          folder: FORK_FOLDER_NAME,
-        }),
+        title: gt`Your T3 Code folder isn’t a project yet`,
+        description: gt`Add the “${{ folder: FORK_FOLDER_NAME }}” folder as a project, then try again.`,
       });
       return;
     }
@@ -60,7 +58,7 @@ export const MakeItMineButton = memo(function MakeItMineButton() {
           <TooltipTrigger
             render={
               <MenuTrigger
-                render={<SidebarMenuButton aria-label={gt("Make it mine")} size="icon" />}
+                render={<SidebarMenuButton aria-label={gt`Make it mine`} size="icon" />}
               />
             }
           >

@@ -8,7 +8,10 @@ import {
 import type { ScopedThreadRef } from "@t3tools/contracts";
 
 import { isLatestRunSettled } from "../../../session-logic";
-import { hasUnseenCompletion, resolveSidebarRowStatus } from "../../Sidebar.logic";
+import {
+  hasUnseenCompletion,
+  resolveThreadListRowStatus as resolveSidebarRowStatus,
+} from "@t3tools/client-runtime/state/thread-status";
 
 export type MascotMood = "idle" | "working" | "waiting" | "failed" | "unread";
 type BusyMood = Exclude<MascotMood, "idle">;
@@ -66,6 +69,10 @@ function resolveHerdMood(thread: HerdThread): BusyMood | null {
       )
         return "waiting";
       return hasUnseenCompletion(thread) ? "unread" : null;
+    case "connecting":
+    case "reconnecting":
+    case "offline":
+      return null;
   }
 }
 

@@ -150,7 +150,7 @@ function SidebarTerminalPane() {
       <div
         role="separator"
         aria-orientation="horizontal"
-        aria-label={gt("Resize terminal")}
+        aria-label={gt`Resize terminal`}
         className="absolute inset-x-0 -top-1 z-20 h-2 cursor-row-resize touch-none after:absolute after:inset-x-0 after:top-1/2 after:h-px after:transition-colors hover:after:bg-foreground/25 any-pointer-coarse:-top-2 any-pointer-coarse:h-4"
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
@@ -189,7 +189,7 @@ function SidebarTerminalPane() {
             ))
           ) : (
             <span className="truncate px-1 text-xs font-medium text-muted-foreground">
-              {tabs[0]?.label ?? gt("Terminal")}
+              {tabs[0]?.label ?? gt`Terminal`}
             </span>
           )}
         </div>
@@ -200,7 +200,7 @@ function SidebarTerminalPane() {
           <TooltipTrigger
             render={
               <Button
-                aria-label={gt("Hide terminal")}
+                aria-label={gt`Hide terminal`}
                 size="icon-xs"
                 variant="ghost-muted"
                 onClick={() => {
