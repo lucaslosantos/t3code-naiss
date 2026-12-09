@@ -1,26 +1,8 @@
 // Fork-only: review workflows launched from the thread details card. Each project keeps its own
 // list; a workflow is a prompt that every chosen model runs in parallel.
-import { ProviderInstanceId, type EnvironmentId, type ProjectId } from "@t3tools/contracts";
-import { Effect, Schema } from "effect";
+import type { EnvironmentId, ProjectId, ReviewWorkflow, ReviewWorkflows } from "@t3tools/contracts";
 
-const Reviewer = Schema.Struct({ instanceId: ProviderInstanceId, model: Schema.String });
-export type Reviewer = typeof Reviewer.Type;
-
-const ReviewWorkflow = Schema.Struct({
-  id: Schema.String,
-  name: Schema.String,
-  prompt: Schema.String,
-  /** Runs once, by the orchestrating agent, after it merges the findings. Empty stops there. */
-  afterReview: Schema.String.pipe(Schema.withDecodingDefaultKey(Effect.succeed(""))),
-  reviewers: Schema.Array(Reviewer),
-});
-export type ReviewWorkflow = typeof ReviewWorkflow.Type;
-
-export const ReviewWorkflows = Schema.Struct({
-  workflows: Schema.Array(ReviewWorkflow),
-  defaultId: Schema.NullOr(Schema.String),
-});
-export type ReviewWorkflows = typeof ReviewWorkflows.Type;
+export type { ReviewWorkflow } from "@t3tools/contracts";
 
 export const EMPTY_REVIEW_WORKFLOWS: ReviewWorkflows = { workflows: [], defaultId: null };
 
