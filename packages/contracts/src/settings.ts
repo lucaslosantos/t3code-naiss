@@ -38,7 +38,7 @@ import {
 } from "./environment.ts";
 import { KeybindingShortcut } from "./keybindings.ts";
 import { ProjectReviewWorkflows } from "./reviewWorkflows.ts";
-import { SidebarSpaces } from "./spaces.ts";
+import { SidebarSpacePlacements, SidebarSpaces } from "./spaces.ts";
 import { SidebarCustomSections, ThreadGroupLooks } from "./sidebarSections.ts";
 import {
   CustomModelSetting,
@@ -1598,8 +1598,11 @@ export const ServerSettings = Schema.Struct({
   threadGroupLooks: ThreadGroupLooks.pipe(Schema.withDecodingDefault(Effect.succeed({}))),
   /** Fork-only: each project's saved review workflows, by project id. */
   reviewWorkflows: ProjectReviewWorkflows.pipe(Schema.withDecodingDefault(Effect.succeed({}))),
-  /** Fork-only: the sidebar's spaces, each a named set of projects. */
+  /** Fork-only: the sidebar's spaces, and which space each moved thread or group lives in. */
   sidebarSpaces: SidebarSpaces.pipe(Schema.withDecodingDefault(Effect.succeed([]))),
+  sidebarSpacePlacements: SidebarSpacePlacements.pipe(
+    Schema.withDecodingDefault(Effect.succeed({})),
+  ),
   /** Beta: durable workflows from the workflows folder of the T3 home. Off runs none of them. */
   workflowsEnabled: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),
   /** Skipped top-level runs kept per workflow; older ones are deleted. */
@@ -2301,6 +2304,7 @@ export const ServerSettingsPatch = Schema.Struct({
   threadGroupLooks: Schema.optionalKey(ThreadGroupLooks),
   reviewWorkflows: Schema.optionalKey(ProjectReviewWorkflows),
   sidebarSpaces: Schema.optionalKey(SidebarSpaces),
+  sidebarSpacePlacements: Schema.optionalKey(SidebarSpacePlacements),
   workflowsEnabled: Schema.optionalKey(Schema.Boolean),
   workflowSkippedRunsKept: Schema.optionalKey(WorkflowSkippedRunsKept),
   promptSuggestionsEnabled: Schema.optionalKey(Schema.Boolean),

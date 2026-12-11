@@ -60,6 +60,7 @@ import {
 } from "../ui/menu";
 import { SECTION_COLOR_STYLES, SectionIconPicker } from "./yours/SectionIconPicker";
 import { useSetThreadGroupLook, useThreadGroupLook } from "./yours/threadGroupLook";
+import { MoveGroupToSpaceMenu } from "./yours/spaces/MoveGroupToSpaceMenu";
 
 type Thread = EnvironmentThreadShell;
 interface Outline {
@@ -475,6 +476,7 @@ export function SidebarThreadGroup(props: {
               </MenuSubPopup>
             </MenuSub>
           )}
+          <MoveGroupToSpaceMenu groupId={group.id} members={members} />
           <MenuSeparator />
           <MenuItem disabled={!props.canEdit} onClick={() => props.onEdit("rename")}>
             <PencilIcon />

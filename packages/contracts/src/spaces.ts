@@ -6,15 +6,18 @@ import * as SchemaTransformation from "effect/SchemaTransformation";
 
 import { SidebarSectionIcon } from "./sidebarSections.ts";
 
-/** A named set of projects the sidebar can switch to. Array order is the switcher's order. */
+/**
+ * A place in the sidebar. Every thread and thread group lives in exactly one space; whatever
+ * the user never moved lives in Main, which is not stored. Array order is the switcher's order.
+ */
 export const SidebarSpace = Schema.Struct({
   id: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(64)),
   name: Schema.String,
   // A plain string, so a color added by a newer client does not drop the space here.
   color: Schema.String.pipe(Schema.withDecodingDefault(Effect.succeed("gray"))),
   icon: Schema.optionalKey(SidebarSectionIcon),
-  /** Sidebar project keys, the same keys the project picker stores. */
-  projectKeys: Schema.Array(Schema.String).pipe(Schema.withDecodingDefault(Effect.succeed([]))),
+  /** Only read once, to move threads from the first version's project-based spaces. */
+  projectKeys: Schema.optionalKey(Schema.Array(Schema.String)),
 });
 export type SidebarSpace = typeof SidebarSpace.Type;
 
@@ -31,3 +34,10 @@ export const SidebarSpaces = Schema.Array(Schema.Unknown).pipe(
   ),
 );
 export type SidebarSpaces = typeof SidebarSpaces.Type;
+
+/**
+ * Where moved items live: `thread:<environmentId>:<threadId>` or `group:<groupId>` to a space id.
+ * An item missing here, or naming a deleted space, lives in Main.
+ */
+export const SidebarSpacePlacements = Schema.Record(Schema.String, Schema.String);
+export type SidebarSpacePlacements = typeof SidebarSpacePlacements.Type;

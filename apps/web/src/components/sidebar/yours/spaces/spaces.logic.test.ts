@@ -2,74 +2,111 @@ import type { SidebarSpace } from "@t3tools/contracts";
 import { describe, expect, it } from "vite-plus/test";
 
 import {
-  moveSpaceIn,
-  nextSpaceColor,
-  projectScopeItemsInSpace,
-  scopeKeysWithinSpace,
-  spaceForProject,
+  createSpaceResolver,
+  groupPlacementKey,
+  migrateProjectSpaces,
+  placeInSpace,
+  removeSpaceIn,
   stepSpace,
+  threadPlacementKey,
+  type SpaceThread,
 } from "./spaces.logic";
 
-const space = (id: string, projectKeys: string[], color = "blue"): SidebarSpace => ({
+const space = (id: string, extra: Partial<SidebarSpace> = {}): SidebarSpace => ({
   id,
   name: id,
-  color,
-  projectKeys,
+  color: "blue",
+  ...extra,
 });
-const product = space("product", ["app", "site"]);
-const legal = space("legal", ["contracts"], "green");
-const spaces = [product, legal];
+const thread = (id: string, extra: Partial<SpaceThread> = {}): SpaceThread => ({
+  environmentId: "env",
+  id,
+  projectId: "p",
+  lineage: { parentThreadId: null },
+  ...extra,
+});
+
+describe("createSpaceResolver", () => {
+  const spaces = [space("work"), space("home")];
+
+  it("keeps a group whole and never splits it across spaces", () => {
+    const a = thread("a", { group: { id: "g" } });
+    const b = thread("b", { group: { id: "g" } });
+    const resolver = createSpaceResolver({
+      spaces,
+      placements: { [groupPlacementKey("g")]: "work", [threadPlacementKey(b)]: "home" },
+      threads: [a, b],
+    });
+    expect([resolver.threadSpace(a), resolver.threadSpace(b)]).toEqual(["work", "work"]);
+  });
+
+  it("lets one moved thread join a Main group without carrying the group off", () => {
+    const a = thread("a", { group: { id: "g" } });
+    const b = thread("b", { group: { id: "g" } });
+    const c = thread("c", { group: { id: "g" } });
+    const resolver = createSpaceResolver({
+      spaces,
+      placements: { [threadPlacementKey(c)]: "work" },
+      threads: [a, b, c],
+    });
+    expect(resolver.groupSpace("g")).toBeNull();
+  });
+
+  it("puts child threads with their parent, and deleted spaces read as Main", () => {
+    const parent = thread("parent");
+    const child = thread("child", { lineage: { parentThreadId: "parent" } });
+    const delegated = thread("delegated", {
+      delegatedFrom: { environmentId: "env", threadId: "parent" },
+    });
+    const orphan = thread("orphan");
+    const resolver = createSpaceResolver({
+      spaces,
+      placements: { [threadPlacementKey(parent)]: "home", [threadPlacementKey(orphan)]: "gone" },
+      threads: [parent, child, delegated, orphan],
+    });
+    expect(resolver.threadSpace(child)).toBe("home");
+    expect(resolver.threadSpace(delegated)).toBe("home");
+    expect(resolver.threadSpace(orphan)).toBeNull();
+  });
+});
+
+describe("placements", () => {
+  it("moving to Main removes the placement, and deleting a space returns its items", () => {
+    const placed = placeInSpace({ a: "work", b: "home" }, ["a"], null);
+    expect(placed).toEqual({ b: "home" });
+    const removed = removeSpaceIn([space("work"), space("home")], placed, "home");
+    expect(removed.spaces.map((s) => s.id)).toEqual(["work"]);
+    expect(removed.placements).toEqual({});
+  });
+
+  it("moves threads of project spaces into places once", () => {
+    const a = thread("a", { projectId: "mobile" });
+    const b = thread("b", { projectId: "web" });
+    const migrated = migrateProjectSpaces({
+      spaces: [space("product", { projectKeys: ["mobile"] })],
+      placements: {},
+      threads: [a, b],
+      projectKeyOf: (t) => t.projectId,
+    });
+    expect(migrated?.placements).toEqual({ [threadPlacementKey(a)]: "product" });
+    expect(migrated?.spaces[0]).not.toHaveProperty("projectKeys");
+    expect(
+      migrateProjectSpaces({
+        spaces: migrated!.spaces,
+        placements: {},
+        threads: [a],
+        projectKeyOf: () => null,
+      }),
+    ).toBeNull();
+  });
+});
 
 describe("stepSpace", () => {
-  it("walks from Everything through each space and stops at the ends", () => {
-    expect(stepSpace(spaces, null, 1)).toBe("product");
-    expect(stepSpace(spaces, "product", 1)).toBe("legal");
-    expect(stepSpace(spaces, "legal", 1)).toBe("legal");
-    expect(stepSpace(spaces, "product", -1)).toBe(null);
-    expect(stepSpace(spaces, null, -1)).toBe(null);
+  it("steps from Main through the spaces and stops at the ends", () => {
+    const spaces = [space("work"), space("home")];
+    expect(stepSpace(spaces, null, -1)).toBeNull();
+    expect(stepSpace(spaces, null, 1)).toBe("work");
+    expect(stepSpace(spaces, "home", 1)).toBe("home");
+    expect(stepSpace(spaces, "gone", 1)).toBe("work");
   });
-
-  it("treats a deleted space as Everything", () => {
-    expect(stepSpace(spaces, "gone", 1)).toBe("product");
-  });
-});
-
-describe("scopeKeysWithinSpace", () => {
-  it("narrows the picker inside the space, falling back to the whole space", () => {
-    expect(scopeKeysWithinSpace(product, [])).toEqual(["app", "site"]);
-    expect(scopeKeysWithinSpace(product, ["site", "contracts"])).toEqual(["site"]);
-    expect(scopeKeysWithinSpace(product, ["contracts"])).toEqual(["app", "site"]);
-    expect(scopeKeysWithinSpace(null, ["contracts"])).toEqual(["contracts"]);
-  });
-});
-
-describe("spaceForProject", () => {
-  it("keeps the current space when it has the project, else finds the one that does", () => {
-    expect(spaceForProject(spaces, "product", "app")).toBe("product");
-    expect(spaceForProject(spaces, "product", "contracts")).toBe("legal");
-    expect(spaceForProject(spaces, "product", "elsewhere")).toBe(null);
-  });
-
-  it("stays in Everything, which already shows every project", () => {
-    expect(spaceForProject(spaces, null, "contracts")).toBe(null);
-  });
-});
-
-describe("projectScopeItemsInSpace", () => {
-  it("keeps only the space's projects and the non-project items", () => {
-    const items = [{ value: "all" }, { value: "app" }, { value: "contracts" }];
-    expect(projectScopeItemsInSpace(items, product, (item) => item.value !== "all")).toEqual([
-      { value: "all" },
-      { value: "app" },
-    ]);
-  });
-});
-
-it("gives a new space a color no space uses yet", () => {
-  expect(nextSpaceColor(spaces)).not.toMatch(/^(blue|green|gray)$/);
-});
-
-it("moves a space one place and ignores moves past the ends", () => {
-  expect(moveSpaceIn(spaces, "legal", -1).map((s) => s.id)).toEqual(["legal", "product"]);
-  expect(moveSpaceIn(spaces, "legal", 1)).toBe(spaces);
 });
