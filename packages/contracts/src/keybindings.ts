@@ -63,6 +63,9 @@ export const STATIC_KEYBINDING_COMMANDS = [
   "sidebar.toggle",
   "navigation.back",
   "navigation.forward",
+  // Fork-only: move between the sidebar's spaces.
+  "space.previous",
+  "space.next",
   "terminal.toggle",
   "terminal.split",
   "terminal.splitVertical",

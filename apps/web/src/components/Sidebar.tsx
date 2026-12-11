@@ -122,6 +122,18 @@ import { configuredHostedAppUrl } from "../hostedPairing";
 import { useSidebarPendingFileDropStore } from "../sidebarPendingFileDropStore";
 import { SidebarFolderDrop } from "./sidebar/SidebarFolderDrop";
 import {
+  projectScopeItemsInSpace,
+  scopeKeysWithinSpace,
+  spaceForProject,
+} from "./sidebar/yours/spaces/spaces.logic";
+import { SpaceEmptyHint } from "./sidebar/yours/spaces/SpaceEmptyHint";
+import {
+  readActiveSpaceId,
+  switchSpace,
+  useActiveSpace,
+  useSpaces,
+} from "./sidebar/yours/spaces/spacesStore";
+import {
   buildProjectGroups,
   groupIconFallbacks,
   memberIconFallbacks,
@@ -1124,6 +1136,9 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   const projectGroupsRef = useRef(projectGroups);
   const persistedProjectScopeKeys = useUiStateStore((store) => store.sidebarProjectScopeKeys);
   const setPersistedProjectScopeKeys = useUiStateStore((store) => store.setSidebarProjectScopeKeys);
+  // Fork-only: the open space limits the sidebar to its projects; the picker narrows inside it.
+  const spaces = useSpaces();
+  const activeSpace = useActiveSpace();
   const [projectScopeMenuState, dispatchProjectScopeMenu] = useReducer(
     reduceSidebarProjectScopeMenuState,
     { open: false, query: "" },
@@ -1215,7 +1230,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   );
   const chosenProjectScopeKeys = resolveSidebarProjectScopeKeys({
     groups: projectGroups,
-    keys: persistedProjectScopeKeys,
+    keys: scopeKeysWithinSpace(activeSpace, persistedProjectScopeKeys),
     settings: projectGroupingSettings,
     canClearMissingScope: allProjectSnapshotsReady && allProjectConfigsReady,
   }).filter((key) => !archivedProjectKeys.has(key));
@@ -1224,7 +1239,10 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   );
   const chosenScopeProjectKeys =
     chosenProjectGroups.length === 0
-      ? null
+      ? activeSpace === null
+        ? null
+        : // Fork-only: a space with no projects lists nothing rather than everything.
+          new Set<string>()
       : new Set(
           chosenProjectGroups.flatMap((project) =>
             project.memberProjectRefs.map(
@@ -1279,6 +1297,19 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         : undefined,
   });
   const projectScopeKeys = revealWidensScope ? [] : chosenProjectScopeKeys;
+  const revealedThread = revealWidensScope
+    ? threads.find((candidate) => threadShellKey(candidate) === routeRowThreadKey)
+    : undefined;
+  const revealedProjectKey =
+    revealedThread === undefined
+      ? null
+      : (projectGroups.find((group) =>
+          group.memberProjectRefs.some(
+            (ref) =>
+              ref.environmentId === revealedThread.environmentId &&
+              ref.projectId === revealedThread.projectId,
+          ),
+        )?.projectKey ?? null);
   const projectScopeKey = projectScopeKeys.length === 0 ? null : projectScopeKeys.join("\n");
   const toggleProjectScopeKey = (key: string) =>
     setProjectScopeKeys(
@@ -1295,7 +1326,10 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     if (!revealWidensScope) return;
     clearSelection();
     setPersistedProjectScopeKeys([]);
-  }, [clearSelection, revealWidensScope, setPersistedProjectScopeKeys]);
+    // Fork-only: a thread from another space opens that space.
+    const nextSpaceId = spaceForProject(spaces, readActiveSpaceId(), revealedProjectKey);
+    if (nextSpaceId !== readActiveSpaceId()) switchSpace(nextSpaceId);
+  }, [clearSelection, revealWidensScope, setPersistedProjectScopeKeys, spaces, revealedProjectKey]);
   const revealActiveRow = useActiveRowReveal(routeReveal, routeRevealKey, routeKeyInPlace);
   const [departingThreadKey, setDepartingThreadKey] = useState<string | null>(null);
   if (departingThreadKey !== null && departingThreadKey !== routeThreadKey) {
@@ -1308,7 +1342,11 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   const rowLayout = resolveSidebarRowLayout(storedRowLayout);
   // Pinning from a row keeps rows in place while the menu is open.
   const projectScopeItems = useOrderWhileOpen(
-    lookupProjectScopeItems,
+    projectScopeItemsInSpace(
+      lookupProjectScopeItems,
+      activeSpace,
+      (item) => item.value !== "all" && item.value !== ADD_PROJECT_SCOPE_ITEM_VALUE,
+    ),
     (item) => item.value,
     projectScopeMenuState.open,
   );
@@ -3563,7 +3601,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       : undefined);
   const newThreadInProjectShortcutLabel = shortcutLabelForCommand(keybindings, "chat.newLocal");
   return (
-    <SidebarFolderDrop>
+    <SidebarFolderDrop spacesSwipe={spaces.length > 0}>
       <SidebarChromeHeader isElectron={isElectron} />
       <SidebarContent
         ref={sidebarContentRef}
@@ -3839,6 +3877,9 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         }
       >
         <SidebarGroup className="flex-1" role="presentation">
+          {activeSpace !== null && chosenProjectGroups.length === 0 && !isSearchingThreads ? (
+            <SpaceEmptyHint space={activeSpace} />
+          ) : null}
           {isSearchingThreads ? (
             threadSearchResults.length > 0 ? (
               <DndContext

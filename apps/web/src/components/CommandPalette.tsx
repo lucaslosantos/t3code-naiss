@@ -274,6 +274,7 @@ import {
 import { useCommandPaletteSettingsItems } from "./CommandPaletteSettingsItems";
 import { useCommandPaletteThemeItems } from "./CommandPaletteThemeItems";
 import { useNextUnreadPaletteItems } from "./yours/mascot/useNextUnreadPaletteItems";
+import { useSpacePaletteItems } from "./sidebar/yours/spaces/useSpacePaletteItems";
 import { useTerminalPlacementPaletteItems } from "./yours/useTerminalPlacementPaletteItems";
 import {
   PORT_FORWARD_GROUP_PREFIX,
@@ -607,6 +608,7 @@ function OpenCommandPaletteDialog(props: {
   const { changeThemeItem, changeAppearanceItem, themeEditorItem } = useCommandPaletteThemeItems();
   const terminalPlacementItems = useTerminalPlacementPaletteItems();
   const nextUnreadItems = useNextUnreadPaletteItems();
+  const spaceItems = useSpacePaletteItems();
   const portForwardItem = useCommandPalettePortForwardItem({
     activeThread: activeThread ?? null,
     query: deferredQuery,
@@ -1892,7 +1894,7 @@ function OpenCommandPaletteDialog(props: {
   actionItems.push(changeAppearanceItem);
 
   actionItems.push(themeEditorItem);
-  actionItems.push(...terminalPlacementItems, ...nextUnreadItems);
+  actionItems.push(...terminalPlacementItems, ...nextUnreadItems, ...spaceItems);
 
   if (environments.some((environment) => environment.serverConfig !== null)) {
     actionItems.push({

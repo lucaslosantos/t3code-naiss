@@ -147,6 +147,9 @@ export const DEFAULT_KEYBINDINGS: ReadonlyArray<KeybindingRule> = [
   { key: "mod+shift+[", command: "thread.previous" },
   { key: "mod+shift+]", command: "thread.next" },
   { key: "mod+shift+u", command: "thread.nextUnread", when: "!terminalFocus" },
+  // Fork-only: sidebar spaces.
+  { key: "mod+alt+arrowleft", command: "space.previous", when: "!terminalFocus" },
+  { key: "mod+alt+arrowright", command: "space.next", when: "!terminalFocus" },
   { key: "cmd+shift+[", command: "terminal.previous", when: "terminalFocus && isMac" },
   { key: "cmd+shift+]", command: "terminal.next", when: "terminalFocus && isMac" },
   { key: "mod+shift+c", command: "thread.copyReference", when: "!terminalFocus" },

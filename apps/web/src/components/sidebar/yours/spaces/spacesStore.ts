@@ -1,0 +1,115 @@
+// Fork-only: the spaces live in the primary machine's server settings, so every window and device
+// shares them and a cleared browser storage keeps them. Which space is open is per window.
+import type { SidebarSpace } from "@t3tools/contracts";
+import { useAtomValue } from "@effect/atom-react";
+import * as Schema from "effect/Schema";
+import { create } from "zustand";
+
+import {
+  getLocalStorageItem,
+  useLocalStorage,
+  writeLocalStorageValue,
+} from "~/hooks/useLocalStorage";
+import { useUpdatePrimarySettings } from "~/hooks/useSettings";
+import { appAtomRegistry } from "~/rpc/atomRegistry";
+import { primaryServerSettingsAtom } from "~/state/server";
+import { useUiStateStore } from "~/uiStateStore";
+import {
+  moveSpaceIn,
+  removeSpaceIn,
+  resolveActiveSpace,
+  saveSpaceIn,
+  stepSpace,
+  type SpaceId,
+} from "./spaces.logic";
+
+const ACTIVE_SPACE_KEY = "t3code:sidebar:active-space";
+const ActiveSpaceId = Schema.NullOr(Schema.String);
+
+export function useSpaces(): readonly SidebarSpace[] {
+  return useAtomValue(primaryServerSettingsAtom).sidebarSpaces;
+}
+
+function useActiveSpaceId(): SpaceId {
+  return useLocalStorage(ACTIVE_SPACE_KEY, null, ActiveSpaceId)[0];
+}
+
+export function useActiveSpace(): SidebarSpace | null {
+  return resolveActiveSpace(useSpaces(), useActiveSpaceId());
+}
+
+function readSpaces(): readonly SidebarSpace[] {
+  return appAtomRegistry.get(primaryServerSettingsAtom).sidebarSpaces;
+}
+
+export function readActiveSpaceId(): SpaceId {
+  let stored: SpaceId = null;
+  try {
+    stored = getLocalStorageItem(ACTIVE_SPACE_KEY, ActiveSpaceId);
+  } catch {
+    // Unreadable storage reads as Everything.
+  }
+  return resolveActiveSpace(readSpaces(), stored)?.id ?? null;
+}
+
+/** The sidebar list slides in from the side the new space sits on. */
+function slideSidebarList(direction: -1 | 1) {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const list = document.querySelector<HTMLElement>(
+    '[data-spaces-swipe] [data-slot="sidebar-content"]',
+  );
+  list?.animate(
+    [
+      { transform: `translateX(${direction * 28}px)`, opacity: 0.35 },
+      { transform: "none", opacity: 1 },
+    ],
+    { duration: 220, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" },
+  );
+}
+
+export function switchSpace(id: SpaceId) {
+  const spaces = readSpaces();
+  const from = readActiveSpaceId();
+  if (from === id) return;
+  const stops = [null, ...spaces.map((space) => space.id)];
+  writeLocalStorageValue(ACTIVE_SPACE_KEY, id, null, ActiveSpaceId);
+  // The project picker narrows inside a space; a new space starts with all of its projects.
+  useUiStateStore.getState().setSidebarProjectScopeKeys([]);
+  slideSidebarList(stops.indexOf(id) > stops.indexOf(from) ? 1 : -1);
+}
+
+export function canStepActiveSpace(direction: -1 | 1): boolean {
+  const from = readActiveSpaceId();
+  return stepSpace(readSpaces(), from, direction) !== from;
+}
+
+export function stepActiveSpace(direction: -1 | 1) {
+  switchSpace(stepSpace(readSpaces(), readActiveSpaceId(), direction));
+}
+
+/** The settings patch replaces the whole list, so each write starts from the latest copy. */
+export function useSpaceActions() {
+  const updateSettings = useUpdatePrimarySettings();
+  const write = (next: readonly SidebarSpace[]) => updateSettings({ sidebarSpaces: next });
+  return {
+    save: (space: SidebarSpace) => write(saveSpaceIn(readSpaces(), space)),
+    remove: (id: string) => {
+      if (readActiveSpaceId() === id) switchSpace(null);
+      return write(removeSpaceIn(readSpaces(), id));
+    },
+    move: (id: string, direction: -1 | 1) => write(moveSpaceIn(readSpaces(), id, direction)),
+  };
+}
+
+export type SpaceDialogRequest =
+  | { readonly kind: "create"; readonly projectKeys: readonly string[] }
+  | { readonly kind: "edit"; readonly space: SidebarSpace };
+
+/** The open space dialog; the switcher hosts it, the sidebar's empty space hint opens it too. */
+export const useSpaceDialog = create<{ request: SpaceDialogRequest | null }>(() => ({
+  request: null,
+}));
+
+export function openSpaceDialog(request: SpaceDialogRequest | null) {
+  useSpaceDialog.setState({ request });
+}
