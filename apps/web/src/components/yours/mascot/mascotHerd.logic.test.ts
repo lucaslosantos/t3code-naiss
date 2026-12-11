@@ -108,6 +108,7 @@ describe("buildMascotHerd", () => {
       ],
       [],
       now,
+      (shell) => (shell.title === "done-first" ? "product" : null),
     );
     expect(herd.map((member) => [member.title, member.mood])).toEqual([
       ["plan", "waiting"],
@@ -116,8 +117,10 @@ describe("buildMascotHerd", () => {
       ["work", "working"],
       ["read", "idle"],
     ]);
-    expect(nextForYou(herd, herd[0]!.key)?.title).toBe("done-first");
-    expect(nextForYou(herd.slice(3), null)).toBeNull();
+    expect(nextForYou(herd, herd[0]!.key, null)?.title).toBe("done-later");
+    expect(nextForYou(herd, herd[0]!.key, null, true)?.title).toBe("done-first");
+    expect(nextForYou(herd, null, "product", true)?.title).toBe("plan");
+    expect(nextForYou(herd.slice(3), null, null)).toBeNull();
   });
 
   it("keeps threads you've read at the back, most recent visit first", () => {

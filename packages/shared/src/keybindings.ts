@@ -147,6 +147,8 @@ export const DEFAULT_KEYBINDINGS: ReadonlyArray<KeybindingRule> = [
   { key: "mod+shift+[", command: "thread.previous" },
   { key: "mod+shift+]", command: "thread.next" },
   { key: "mod+shift+u", command: "thread.nextUnread", when: "!terminalFocus" },
+  // Fork-only: next unread in another space; ⌥ like the space shortcuts.
+  { key: "mod+alt+u", command: "thread.nextUnreadElsewhere", when: "!terminalFocus" },
   // Fork-only: sidebar spaces.
   { key: "mod+alt+arrowleft", command: "space.previous", when: "!terminalFocus" },
   { key: "mod+alt+arrowright", command: "space.next", when: "!terminalFocus" },

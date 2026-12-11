@@ -3,7 +3,7 @@ import wasmUrl from "@rive-app/canvas/rive.wasm?url";
 import fallbackUrl from "@rive-app/canvas/rive_fallback.wasm?url";
 import { useAtomValue } from "@effect/atom-react";
 import { useNavigate } from "@tanstack/react-router";
-import { T } from "gt-react";
+import { useGT } from "gt-react";
 import { createPortal } from "react-dom";
 import * as Schema from "effect/Schema";
 import {
@@ -31,6 +31,8 @@ import {
   useMascotHerd,
 } from "./mascotHerd.state";
 import { lightWorkspaceRow } from "./workspaceGlow";
+import { useMainSpaceLook } from "../../sidebar/yours/spaces/MainSpace";
+import { useActiveSpace, useSpaces } from "../../sidebar/yours/spaces/spacesStore";
 
 RuntimeLoader.setWasmUrl(wasmUrl);
 RuntimeLoader.setWasmFallbackUrl(fallbackUrl);
@@ -211,6 +213,48 @@ function MiniMascot({
   );
 }
 
+function NextPill({
+  member,
+  label,
+  count,
+  shortcut,
+  onGo,
+}: {
+  member: HerdMember;
+  label: string;
+  count: number;
+  shortcut: string | null;
+  onGo: () => void;
+}) {
+  return (
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <Button
+            onPointerDown={(event) => event.preventDefault()}
+            onClick={onGo}
+            className="pointer-events-auto [-webkit-app-region:no-drag]"
+            size="xs"
+            variant="glass"
+          />
+        }
+      >
+        <span
+          aria-hidden="true"
+          className={`size-1.5 shrink-0 rounded-full ${moodDots[member.mood as keyof typeof moodDots]}`}
+        />
+        {label}
+        {count > 1 ? <span className="text-muted-foreground tabular-nums">{count}</span> : null}
+        {shortcut ? <span className="text-muted-foreground max-sm:hidden">{shortcut}</span> : null}
+      </TooltipTrigger>
+      <TooltipPopup side="top">
+        <span className="font-medium">{member.title}</span>
+        <span className="text-muted-foreground"> · {moodLabels[member.mood]}</span>
+      </TooltipPopup>
+    </Tooltip>
+  );
+}
+
 export default function ThreadMascot({
   mood,
   threadKey,
@@ -249,10 +293,23 @@ export default function ThreadMascot({
     return () => landing?.cancel();
   }, [threadKey]);
   const herd = useMascotHerd().filter((member) => member.key !== threadKey);
-  const nextUp = nextForYou(herd, threadKey);
+  const space = useActiveSpace()?.id ?? null;
+  const nextUp = nextForYou(herd, threadKey, space);
+  const nextAway = nextForYou(herd, threadKey, space, true);
   const forYou = herd.filter((member) => wantsYou(member.mood));
+  const forYouHere = forYou.filter((member) => member.space === space).length;
   const keybindings = useAtomValue(primaryServerKeybindingsAtom);
   const nextShortcut = shortcutLabelForCommand(keybindings, "thread.nextUnread");
+  const awayShortcut = shortcutLabelForCommand(keybindings, "thread.nextUnreadElsewhere");
+  const gt = useGT();
+  const spaces = useSpaces();
+  const mainName = useMainSpaceLook().name;
+  const awaySpaceName =
+    nextAway === null
+      ? ""
+      : nextAway.space === null
+        ? mainName
+        : (spaces.find((candidate) => candidate.id === nextAway.space)?.name ?? mainName);
   const [position, savePosition] = useLocalStorage(
     "t3code:luko:mascot-position",
     { x: 0.98, y: 0.14 },
@@ -312,10 +369,11 @@ export default function ThreadMascot({
       params: buildThreadRouteParams(member.ref),
     });
   };
-  const goNext = () => {
-    if (!nextUp) return false;
-    const index = shown.indexOf(nextUp);
-    openMember(nextUp, index === -1 ? dirX * tucked(0) : offsetOf(index));
+  const goNext = (elsewhere: boolean) => {
+    const target = elsewhere ? nextAway : nextUp;
+    if (!target) return false;
+    const index = shown.indexOf(target);
+    openMember(target, index === -1 ? dirX * tucked(0) : offsetOf(index));
     return true;
   };
   const goNextLater = useEffectEvent(goNext);
@@ -327,12 +385,12 @@ export default function ThreadMascot({
         platform: navigator.platform,
         context: threadShortcutContext(null),
       });
-      if (command !== "thread.nextUnread") return;
+      if (command !== "thread.nextUnread" && command !== "thread.nextUnreadElsewhere") return;
       event.preventDefault();
-      goNextLater();
+      goNextLater(command === "thread.nextUnreadElsewhere");
     };
     window.addEventListener("keydown", onKeyDown);
-    const stopRequests = onNextUnreadRequest(() => goNextLater());
+    const stopRequests = onNextUnreadRequest((elsewhere) => goNextLater(elsewhere));
     return () => {
       window.removeEventListener("keydown", onKeyDown);
       stopRequests();
@@ -346,49 +404,38 @@ export default function ThreadMascot({
   };
 
   if (!companionUrl) return null;
-  const pill =
-    nextUp === null ? null : (
+  const pills =
+    nextUp === null && nextAway === null ? null : (
       <div
         // The composer's own lane and width, so the pill's edge lines up with the message box.
         className="chat-composer-lane pointer-events-none absolute inset-x-0 z-30"
         style={{ bottom: pillBottom }}
       >
-        <div className="mx-auto flex w-full max-w-(--chat-content-max-width) justify-end">
-          <Tooltip>
-            <TooltipTrigger
-              render={
-                <Button
-                  onPointerDown={(event) => event.preventDefault()}
-                  onClick={() => goNext()}
-                  className="pointer-events-auto [-webkit-app-region:no-drag]"
-                  size="xs"
-                  variant="glass"
-                />
-              }
-            >
-              <span
-                aria-hidden="true"
-                className={`size-1.5 shrink-0 rounded-full ${moodDots[nextUp.mood as keyof typeof moodDots]}`}
-              />
-              <T>Next unread</T>
-              {forYou.length > 1 ? (
-                <span className="text-muted-foreground tabular-nums">{forYou.length}</span>
-              ) : null}
-              {nextShortcut ? (
-                <span className="text-muted-foreground max-sm:hidden">{nextShortcut}</span>
-              ) : null}
-            </TooltipTrigger>
-            <TooltipPopup side="top">
-              <span className="font-medium">{nextUp.title}</span>
-              <span className="text-muted-foreground"> · {moodLabels[nextUp.mood]}</span>
-            </TooltipPopup>
-          </Tooltip>
+        <div className="mx-auto flex w-full max-w-(--chat-content-max-width) flex-col items-end gap-1.5">
+          {nextAway ? (
+            <NextPill
+              member={nextAway}
+              label={gt`Next in ${awaySpaceName}`}
+              count={forYou.length - forYouHere}
+              shortcut={awayShortcut}
+              onGo={() => goNext(true)}
+            />
+          ) : null}
+          {nextUp ? (
+            <NextPill
+              member={nextUp}
+              label={gt`Next unread`}
+              count={forYouHere}
+              shortcut={nextShortcut}
+              onGo={() => goNext(false)}
+            />
+          ) : null}
         </div>
       </div>
     );
   return (
     <>
-      {pill}
+      {pills}
       {createPortal(
         // The desktop title bar drags the window and swallows clicks unless what sits on it opts out.
         <div ref={stage} className="pointer-events-none fixed inset-0 z-30">
@@ -507,7 +554,7 @@ export default function ThreadMascot({
               onPointerUp={(event) => {
                 if (!drag.current || !event.currentTarget.hasPointerCapture(event.pointerId))
                   return;
-                if (drag.current.moved || goNext()) return;
+                if (drag.current.moved || goNext(false) || goNext(true)) return;
                 playReaction("boop");
               }}
               onLostPointerCapture={() => {
