@@ -16,6 +16,7 @@ import { SharedTooltipTrigger } from "../../../ui/shared-tooltip";
 import { normalizeSectionColor, SECTION_COLOR_STYLES, SectionGlyph } from "../SectionIconPicker";
 import { resolveSectionIcon } from "../sectionIcons.logic";
 import { SpaceDialog } from "./SpaceDialog";
+import { spaceDropId, useSpaceDrag } from "./spaceDrag";
 import {
   canStepActiveSpace,
   openSpaceDialog,
@@ -68,6 +69,7 @@ export function SpaceBar() {
         className="flex min-w-0 items-center justify-center gap-0.5 px-1"
       >
         <SpaceTab
+          dropId={spaceDropId(null)}
           label={gt`Main`}
           active={active === null}
           onClick={() => switchSpace(null)}
@@ -76,6 +78,7 @@ export function SpaceBar() {
         {spaces.map((space) => (
           <SpaceTab
             key={space.id}
+            dropId={spaceDropId(space.id)}
             label={space.name}
             active={active?.id === space.id}
             color={normalizeSectionColor(space.color)}
@@ -116,6 +119,7 @@ export function SpaceBar() {
 }
 
 function SpaceTab(props: {
+  dropId: string;
   label: string;
   active: boolean;
   glyph: ReactNode;
@@ -125,6 +129,12 @@ function SpaceTab(props: {
   onContextMenu?: (event: ReactMouseEvent) => void;
 }) {
   const fill = props.color ? SECTION_COLOR_STYLES[props.color].fill : "bg-sidebar-row-active";
+  // While something is dragged, every tab is a drop target and the one under it lights up.
+  const dragging = useSpaceDrag((state) => state.item !== null);
+  const dropHover = useSpaceDrag(
+    (state) =>
+      state.item !== null && state.hover !== undefined && spaceDropId(state.hover) === props.dropId,
+  );
   return (
     <SharedTooltipTrigger
       label={props.label}
@@ -134,6 +144,7 @@ function SpaceTab(props: {
           role="tab"
           aria-selected={props.active}
           aria-label={props.label}
+          data-space-drop={props.dropId}
           onClick={props.onClick}
           onDoubleClick={props.onDoubleClick}
           onContextMenu={props.onContextMenu}
@@ -142,6 +153,8 @@ function SpaceTab(props: {
             props.active
               ? cn(fill, "pr-2 font-medium text-sidebar-foreground")
               : "opacity-60 hover:bg-sidebar-row-hover hover:opacity-100",
+            dragging && "opacity-100",
+            dropHover && cn(fill, "ring-2 ring-inset ring-ring/60"),
           )}
         >
           <span className="flex size-5 shrink-0 items-center justify-center">{props.glyph}</span>

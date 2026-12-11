@@ -121,6 +121,7 @@ import { readLocalApi } from "../localApi";
 import { configuredHostedAppUrl } from "../hostedPairing";
 import { useSidebarPendingFileDropStore } from "../sidebarPendingFileDropStore";
 import { SidebarFolderDrop } from "./sidebar/SidebarFolderDrop";
+import { endSpaceDrag, spaceDragDrop, spaceDragMove } from "./sidebar/yours/spaces/spaceDrag";
 import { useSidebarSpaces } from "./sidebar/yours/spaces/useSidebarSpaces";
 import {
   buildProjectGroups,
@@ -2101,9 +2102,13 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   const pointerSensorOptions = {
     distance: SIDEBAR_DRAG_DISTANCE,
     onAttach: attachDragSensor,
-    onFinish: finishThreadDrag,
-    onMove: moveThreadContextDrag,
-    onDrop: dropThreadContextDrag,
+    // Fork-only: a dragged thread or group can be carried to another space.
+    onFinish: (started: boolean) => (endSpaceDrag(), finishThreadDrag(started)),
+    onMove: (point: { x: number; y: number }) =>
+      spaceDragMove(point, contextDragKeyRef.current, groupDragThreads) ||
+      moveThreadContextDrag(point),
+    onDrop: (point: { x: number; y: number }) =>
+      spaceDragDrop(point) || dropThreadContextDrag(point),
     commitReleasePosition: true,
   };
   const dndSensors = useSensors(useSensor(SidebarPointerSensor, pointerSensorOptions));
