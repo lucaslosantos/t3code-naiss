@@ -2,6 +2,8 @@
 
 Newest first. Each entry: date, what changed (plain words), merge commit.
 
+- 2026-12-11: "Next unread" (⇧⌘U) now stays inside the space you're in. When something wants you in another space, a second button above it says "Next in <that space>" (⌥⌘U, or the command palette) and takes you there, switching the sidebar along. (merge 7b8f626561)
+
 - 2026-12-11: Main can be renamed and restyled like any other space: double-click its tab (or right-click → Edit space…) to change its name, icon and color. Reset puts the house back. (merge c94e8e8c62)
 
 - 2026-12-11: Drag threads and folders between spaces: pick one up (or several selected, or a whole folder by its header), hold it over a space at the bottom of the sidebar and that space opens with it still in hand; let go anywhere in the list, or right on the space, and it lands there. Also fixed moving things back to Main and deleting a space, which didn't fully stick before. (merge c447b04d12)
