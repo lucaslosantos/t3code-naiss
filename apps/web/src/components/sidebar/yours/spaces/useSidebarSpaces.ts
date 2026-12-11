@@ -10,7 +10,7 @@ import type {
   ScopedThreadRef,
 } from "@t3tools/contracts";
 import { useGT } from "gt-react";
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 
 import { ungrouped, useSetThreadGroups } from "../../../ThreadGroupDialog";
 import {
@@ -28,6 +28,7 @@ import {
   useSpacePlacements,
   useSpaces,
 } from "./spacesStore";
+import { registerSpaceDragMover, useSpaceDrag, type SpaceDragItem } from "./spaceDrag";
 
 type Thread = EnvironmentThreadShell;
 const MOVE_PREFIX = "move-space:";
@@ -56,6 +57,13 @@ export function useSidebarSpaces(input: {
   const activeId: SpaceId = active?.id ?? null;
   const resolver = createSpaceResolver({ spaces, placements, threads: input.threads });
   const threadByKey = new Map(input.threads.map((thread) => [threadPlacementKey(thread), thread]));
+  const carried = useSpaceDrag((state) => state.item);
+  const carriedKeys = new Set(carried?.threadKeys);
+  const isCarried = (thread: Thread) =>
+    carried !== null &&
+    (carried.groupId !== null
+      ? thread.group?.id === carried.groupId
+      : carriedKeys.has(scopedThreadKey(scopeThreadRef(thread.environmentId, thread.id))));
 
   const migratingRef = useRef(false);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- moves threads out of the first, project-based spaces once their projects have loaded
@@ -136,13 +144,41 @@ export function useSidebarSpaces(input: {
     void actions.place(threads.map(threadPlacementKey), spaceId);
   };
 
+  const moveGroup = useMoveGroupToSpace();
+  const moveDragged = (item: SpaceDragItem, spaceId: SpaceId) => {
+    if (item.groupId !== null) {
+      const groupId = item.groupId;
+      if (resolver.groupSpace(groupId) === spaceId) return;
+      void moveGroup(
+        groupId,
+        input.threads.filter((thread) => thread.group?.id === groupId),
+        spaceId,
+      );
+      return;
+    }
+    const keys = new Set(item.threadKeys);
+    const moving = input.threads.filter(
+      (thread) =>
+        keys.has(scopedThreadKey(scopeThreadRef(thread.environmentId, thread.id))) &&
+        resolver.threadSpace(thread) !== spaceId,
+    );
+    if (moving.length > 0) moveThreads(moving, spaceId);
+  };
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the sidebar's pointer sensor drops outside React and needs the current threads and space rules
+  useLayoutEffect(() => {
+    registerSpaceDragMover(moveDragged);
+    return () => registerSpaceDragMover(null);
+  });
+
   return {
     hasSpaces: spaces.length > 0,
     /** The threads that live in the open space, children following their parents. */
     inActiveSpace: (threads: readonly Thread[]) =>
       spaces.length === 0
         ? threads
-        : threads.filter((thread) => resolver.threadSpace(thread) === activeId),
+        : threads.filter(
+            (thread) => resolver.threadSpace(thread) === activeId || isCarried(thread),
+          ),
     /**
      * Shows a thread menu with "Move to space" on top, while there is a space besides Main. It
      * wraps the menu call so the thread menus themselves stay as they are.

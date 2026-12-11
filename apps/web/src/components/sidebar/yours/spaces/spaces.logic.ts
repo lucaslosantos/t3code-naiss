@@ -107,9 +107,14 @@ export function createSpaceResolver(input: {
 }
 
 /**
- * Moves threads, whole groups included, into a space. Main is the absence of a placement, so
- * moving there removes it. A grouped thread can only move with its group, so the caller first
- * takes a lone thread out of its group.
+ * Server settings deep-merge records, so a removed key would come back. Main is stored as this
+ * value instead; any id that names no space reads as Main.
+ */
+const MAIN_STORED = "";
+
+/**
+ * Moves threads, whole groups included, into a space. A grouped thread can only move with its
+ * group, so the caller first takes a lone thread out of its group.
  */
 export function placeInSpace(
   placements: SidebarSpacePlacements,
@@ -117,10 +122,7 @@ export function placeInSpace(
   spaceId: SpaceId,
 ): SidebarSpacePlacements {
   const next = { ...placements };
-  for (const key of keys) {
-    if (spaceId === MAIN_SPACE_ID) delete next[key];
-    else next[key] = spaceId;
-  }
+  for (const key of keys) next[key] = spaceId ?? MAIN_STORED;
   return next;
 }
 
@@ -132,7 +134,9 @@ export function removeSpaceIn(
 ): { spaces: readonly SidebarSpace[]; placements: SidebarSpacePlacements } {
   return {
     spaces: spaces.filter((space) => space.id !== id),
-    placements: Object.fromEntries(Object.entries(placements).filter(([, space]) => space !== id)),
+    placements: Object.fromEntries(
+      Object.entries(placements).map(([key, space]) => [key, space === id ? MAIN_STORED : space]),
+    ),
   };
 }
 

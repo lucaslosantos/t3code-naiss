@@ -71,12 +71,21 @@ describe("createSpaceResolver", () => {
 });
 
 describe("placements", () => {
-  it("moving to Main removes the placement, and deleting a space returns its items", () => {
-    const placed = placeInSpace({ a: "work", b: "home" }, ["a"], null);
-    expect(placed).toEqual({ b: "home" });
-    const removed = removeSpaceIn([space("work"), space("home")], placed, "home");
+  it("moves to Main and returns a deleted space's items to Main, without dropping keys", () => {
+    // Server settings deep-merge records, so a dropped key would keep its old space.
+    const spaces = [space("work"), space("home")];
+    const a = thread("a");
+    const b = thread("b");
+    const placed = placeInSpace(
+      { [threadPlacementKey(a)]: "work", [threadPlacementKey(b)]: "home" },
+      [threadPlacementKey(a)],
+      null,
+    );
+    const removed = removeSpaceIn(spaces, placed, "home");
+    expect(Object.keys(removed.placements)).toHaveLength(2);
+    const resolver = createSpaceResolver({ ...removed, threads: [a, b] });
+    expect([resolver.threadSpace(a), resolver.threadSpace(b)]).toEqual([null, null]);
     expect(removed.spaces.map((s) => s.id)).toEqual(["work"]);
-    expect(removed.placements).toEqual({});
   });
 
   it("moves threads of project spaces into places once", () => {
