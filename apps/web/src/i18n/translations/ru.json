@@ -24754,7 +24754,7 @@
   "554700c48555235f": "Revert the most recent customization",
   "c06bbf665a1c1731": "Something broke, roll back",
   "e801a9e8fd719ca3": "Reinstall the previous build",
-  "b4448335607871fd": ["Next in ", ["_gt_1"]],
+  "56e82ec424308bca": ["Next in ", ["space"]],
   "4ade8e4b861de164": "Next unread",
   "6534c7554cbaf00c": "Go to next unread thread",
   "f56a131effee844e": "Go to next unread thread in another space",
