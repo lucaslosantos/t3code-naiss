@@ -2,6 +2,8 @@
 
 Newest first. Each entry: date, what changed (plain words), merge commit.
 
+- 2026-12-11: The "Next in <space>" button shows that space's own icon and color and names the space (it said "other" before). On a blank new chat it no longer rides up against the top bar. (merge 4d01797991)
+
 - 2026-12-11: "Next unread" (⇧⌘U) now stays inside the space you're in. When something wants you in another space, a second button above it says "Next in <that space>" (⌥⌘U, or the command palette) and takes you there, switching the sidebar along. (merge 7b8f626561)
 
 - 2026-12-11: Main can be renamed and restyled like any other space: double-click its tab (or right-click → Edit space…) to change its name, icon and color. Reset puts the house back. (merge c94e8e8c62)
