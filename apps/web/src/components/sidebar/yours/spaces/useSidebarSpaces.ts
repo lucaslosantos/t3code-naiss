@@ -28,6 +28,7 @@ import {
   useSpacePlacements,
   useSpaces,
 } from "./spacesStore";
+import { useMainSpaceLook } from "./MainSpace";
 import { registerSpaceDragMover, useSpaceDrag, type SpaceDragItem } from "./spaceDrag";
 
 type Thread = EnvironmentThreadShell;
@@ -49,6 +50,7 @@ export function useSidebarSpaces(input: {
   readonly promotedDraftThread: ScopedThreadRef | null;
 }) {
   const gt = useGT();
+  const mainName = useMainSpaceLook().name;
   const spaces = useSpaces();
   const placements = useSpacePlacements();
   const active = useActiveSpace();
@@ -126,7 +128,7 @@ export function useSidebarSpaces(input: {
         label: gt`Move to space`,
         icon: "monitor-up",
         children: [
-          { id: `${MOVE_PREFIX}main`, label: gt`Main`, disabled: here === null },
+          { id: `${MOVE_PREFIX}main`, label: mainName, disabled: here === null },
           ...spaces.map((space) => ({
             id: `${MOVE_PREFIX}${space.id}` as const,
             label: space.name,

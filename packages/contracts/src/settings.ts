@@ -38,7 +38,7 @@ import {
 } from "./environment.ts";
 import { KeybindingShortcut } from "./keybindings.ts";
 import { ProjectReviewWorkflows } from "./reviewWorkflows.ts";
-import { SidebarSpacePlacements, SidebarSpaces } from "./spaces.ts";
+import { SidebarMainSpace, SidebarSpacePlacements, SidebarSpaces } from "./spaces.ts";
 import { SidebarCustomSections, ThreadGroupLooks } from "./sidebarSections.ts";
 import {
   CustomModelSetting,
@@ -1603,6 +1603,9 @@ export const ServerSettings = Schema.Struct({
   sidebarSpacePlacements: SidebarSpacePlacements.pipe(
     Schema.withDecodingDefault(Effect.succeed({})),
   ),
+  sidebarMainSpace: Schema.NullOr(SidebarMainSpace).pipe(
+    Schema.withDecodingDefault(Effect.succeed(null)),
+  ),
   /** Beta: durable workflows from the workflows folder of the T3 home. Off runs none of them. */
   workflowsEnabled: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),
   /** Skipped top-level runs kept per workflow; older ones are deleted. */
@@ -2305,6 +2308,7 @@ export const ServerSettingsPatch = Schema.Struct({
   reviewWorkflows: Schema.optionalKey(ProjectReviewWorkflows),
   sidebarSpaces: Schema.optionalKey(SidebarSpaces),
   sidebarSpacePlacements: Schema.optionalKey(SidebarSpacePlacements),
+  sidebarMainSpace: Schema.optionalKey(Schema.NullOr(SidebarMainSpace)),
   workflowsEnabled: Schema.optionalKey(Schema.Boolean),
   workflowSkippedRunsKept: Schema.optionalKey(WorkflowSkippedRunsKept),
   promptSuggestionsEnabled: Schema.optionalKey(Schema.Boolean),
