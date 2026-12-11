@@ -40,8 +40,10 @@ const THREAD_KEYBINDING_COMMANDS = [
   "thread.editQueuedMessage",
   "thread.previous",
   "thread.next",
-  // Fork-only: the thread that wants you next, as the mascot stack orders them.
+  // Fork-only: the thread that wants you next, as the mascot stack orders them: in the open
+  // space, then in any other space.
   "thread.nextUnread",
+  "thread.nextUnreadElsewhere",
   "thread.copyReference",
   "thread.settle",
   "thread.pin",

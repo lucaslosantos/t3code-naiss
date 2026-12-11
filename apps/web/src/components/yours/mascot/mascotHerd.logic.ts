@@ -21,6 +21,8 @@ export interface HerdMember {
   readonly ref: ScopedThreadRef;
   readonly title: string;
   readonly mood: MascotMood;
+  /** The sidebar space the thread lives in; null is Main. */
+  readonly space: string | null;
 }
 
 type HerdThread = Pick<
@@ -95,10 +97,11 @@ export function wantsYou(mood: MascotMood): boolean {
  * follow by most recent visit, then latest activity. Subagents, side chats and snoozed threads stay
  * out. `visits` holds thread keys, most recent first.
  */
-export function buildMascotHerd(
-  threads: ReadonlyArray<HerdThread>,
+export function buildMascotHerd<Thread extends HerdThread>(
+  threads: ReadonlyArray<Thread>,
   visits: ReadonlyArray<string> = [],
   now: string = new Date().toISOString(),
+  spaceOf: (thread: Thread) => string | null = () => null,
 ): ReadonlyArray<HerdMember> {
   const visitRank = (key: string) => {
     const index = visits.indexOf(key);
@@ -123,6 +126,7 @@ export function buildMascotHerd(
           ref,
           title: thread.title,
           mood: resolveHerdMood(thread) ?? ("idle" as MascotMood),
+          space: spaceOf(thread),
           at: resolveThreadActivityTimestamp(thread) ?? "",
         },
       ];
@@ -137,12 +141,24 @@ export function buildMascotHerd(
     .map(({ at: _at, ...member }) => member);
 }
 
-/** The thread "Next unread" opens: the first one in the herd that wants you, other than the open one. */
+/**
+ * The thread "Next unread" opens: the first one in the herd that wants you, other than the open one,
+ * in the open space; with `elsewhere`, in any other space.
+ */
 export function nextForYou(
   herd: ReadonlyArray<HerdMember>,
   currentKey: string | null,
+  space: string | null,
+  elsewhere = false,
 ): HerdMember | null {
-  return herd.find((member) => member.key !== currentKey && wantsYou(member.mood)) ?? null;
+  return (
+    herd.find(
+      (member) =>
+        member.key !== currentKey &&
+        wantsYou(member.mood) &&
+        (member.space === space) !== elsewhere,
+    ) ?? null
+  );
 }
 
 export function sameHerd(left: ReadonlyArray<HerdMember>, right: ReadonlyArray<HerdMember>) {
@@ -150,7 +166,12 @@ export function sameHerd(left: ReadonlyArray<HerdMember>, right: ReadonlyArray<H
     left.length === right.length &&
     left.every((member, index) => {
       const other = right[index]!;
-      return member.key === other.key && member.title === other.title && member.mood === other.mood;
+      return (
+        member.key === other.key &&
+        member.title === other.title &&
+        member.mood === other.mood &&
+        member.space === other.space
+      );
     })
   );
 }

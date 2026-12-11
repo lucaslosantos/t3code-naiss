@@ -549,6 +549,7 @@ const COMMAND_LABELS: Partial<Record<KeybindingCommand, string>> = {
   "thread.previous": msg("Thread: Previous"),
   "thread.next": msg("Thread: Next"),
   "thread.nextUnread": msg("Thread: Next Unread"),
+  "thread.nextUnreadElsewhere": msg("Thread: Next Unread in Other Spaces"),
   "space.previous": msg("Space: Previous"),
   "space.next": msg("Space: Next"),
   "thread.settle": msg("Thread: Settle"),
