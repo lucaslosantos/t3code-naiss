@@ -243,7 +243,7 @@ export const SECTION_COLOR_STYLES = {
 const SECTION_COLOR_ORDER = Object.keys(SECTION_COLOR_STYLES) as ReadonlyArray<SidebarSectionColor>;
 
 /** The 20px mark at the start of a section header: a tinted icon chip, an emoji, or the dot. */
-function SectionGlyph(props: { icon: ResolvedSectionIcon; color: SidebarSectionColor }) {
+export function SectionGlyph(props: { icon: ResolvedSectionIcon; color: SidebarSectionColor }) {
   const styles = SECTION_COLOR_STYLES[props.color];
   if (props.icon.kind === "dot") {
     return (

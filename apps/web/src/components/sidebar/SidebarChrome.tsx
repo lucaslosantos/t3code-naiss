@@ -39,6 +39,7 @@ import { IssueGlyph } from "../issue/issuePresentation";
 import { isSidebarUtilityPage, useNavigateToMainApp } from "./mainAppLocation";
 import { SidebarThreadUndoNotice } from "./SidebarThreadUndoNotice";
 import { MakeItMineButton } from "./yours/MakeItMineButton";
+import { SpaceBar } from "./yours/spaces/SpaceBar";
 import { SectionsToGroupsMigration } from "./yours/SectionsToGroupsMigration";
 import { SidebarHostPressureWarning } from "./SidebarHostPressureWarning";
 import { SidebarProviderUpdatePill } from "./SidebarProviderUpdatePill";
@@ -333,6 +334,7 @@ export const SidebarChromeFooter = memo(function SidebarChromeFooter() {
           <SidebarProviderUpdatePill />
           <SidebarUpdateArchitectureWarning />
         </div>
+        <SpaceBar />
         <SidebarUtilityMenu />
       </SidebarFooter>
     </>

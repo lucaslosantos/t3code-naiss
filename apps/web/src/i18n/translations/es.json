@@ -17580,6 +17580,8 @@
   "fc6b079f314157b8": "Hilo: anterior",
   "1c49865d3474a6fc": "Hilo: siguiente",
   "ec45c39318f68167": "Thread: Next Unread",
+  "a8435540daef7d5e": "Space: Previous",
+  "7621656a3a988b83": "Space: Next",
   "f3d8f81de0f3f663": "Hilo: resolver",
   "81af34b9e2bb4ed7": "Hilo: fijar",
   "8298dd9ebe225f36": "Hilo: regenerar título",
@@ -23315,5 +23317,28 @@
       }
     }
   ],
-  "c50d455210682a28": "Nuevo flujo"
+  "c50d455210682a28": "Nuevo flujo",
+  "7951a541c4c60fb1": "Edit space…",
+  "14860e8cd952d1ca": "Move left",
+  "fd3cae74f96bbb15": "Move right",
+  "3506d651cf1d6ede": "Delete space",
+  "41f15351cf357553": "Spaces",
+  "d71c2b75fac58ad0": "New space",
+  "9d9537d94f2af4e8": "Edit space",
+  "efdbd4ccb92477cc": "Space",
+  "7b4e4f1f7fe04710": "Space name",
+  "8e4b8af734717bc9": "Space name, like Product or Personal",
+  "6a361416b5c41a61": "Create space",
+  "c95f3d6a5dbcb410": "Projects in this space",
+  "72b81b76a3e063c0": "No projects yet.",
+  "32056d37498b9bdf": [
+    "No projects in ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " yet."
+  ],
+  "e0b2d7b6656d3147": "Choose projects",
+  "a61dbd6ed49f45ce": ["Go to space: ", ["name"]]
 }

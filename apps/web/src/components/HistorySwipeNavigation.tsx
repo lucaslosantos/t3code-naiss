@@ -73,7 +73,8 @@ function lockSwipeAxis(
       (node) =>
         node instanceof Element &&
         node.matches(
-          '[role="dialog"], [role="alertdialog"], [data-preview-panel-mode], [data-preview-viewport], [data-server-browser-surface]',
+          // Fork-only: [data-spaces-swipe] is the sidebar, where sideways swipes switch spaces.
+          '[role="dialog"], [role="alertdialog"], [data-preview-panel-mode], [data-preview-viewport], [data-server-browser-surface], [data-spaces-swipe]',
         ),
     )
   ) {
