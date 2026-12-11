@@ -36,6 +36,17 @@ export const SidebarSpaces = Schema.Array(Schema.Unknown).pipe(
 export type SidebarSpaces = typeof SidebarSpaces.Type;
 
 /**
+ * Main's own name and look. Null keeps the default (a house named Main). The icon is null rather
+ * than absent because settings patches deep-merge objects, and only a value clears the old one.
+ */
+export const SidebarMainSpace = Schema.Struct({
+  name: Schema.String,
+  color: Schema.String.pipe(Schema.withDecodingDefault(Effect.succeed("gray"))),
+  icon: Schema.NullOr(SidebarSectionIcon).pipe(Schema.withDecodingDefault(Effect.succeed(null))),
+});
+export type SidebarMainSpace = typeof SidebarMainSpace.Type;
+
+/**
  * Where moved items live: `thread:<environmentId>:<threadId>` or `group:<groupId>` to a space id.
  * An item missing here, or naming a deleted space, lives in Main.
  */

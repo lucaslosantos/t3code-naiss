@@ -1,6 +1,6 @@
 // Fork-only: the spaces live in the primary machine's server settings, so every window and device
 // shares them and a cleared browser storage keeps them. Which space is open is per window.
-import type { SidebarSpace, SidebarSpacePlacements } from "@t3tools/contracts";
+import type { SidebarMainSpace, SidebarSpace, SidebarSpacePlacements } from "@t3tools/contracts";
 import { useAtomValue } from "@effect/atom-react";
 import * as Schema from "effect/Schema";
 import { create } from "zustand";
@@ -29,6 +29,11 @@ const ActiveSpaceId = Schema.NullOr(Schema.String);
 
 export function useSpaces(): readonly SidebarSpace[] {
   return useAtomValue(primaryServerSettingsAtom).sidebarSpaces;
+}
+
+/** Main's own name and look, or null for the default house named Main. */
+export function useMainSpace(): SidebarMainSpace | null {
+  return useAtomValue(primaryServerSettingsAtom).sidebarMainSpace;
 }
 
 export function useSpacePlacements(): SidebarSpacePlacements {
@@ -115,6 +120,8 @@ export function useSpaceActions() {
     /** Keys from threadPlacementKey or groupPlacementKey. */
     place: (keys: readonly string[], spaceId: SpaceId) =>
       updateSettings({ sidebarSpacePlacements: placeInSpace(readPlacements(), keys, spaceId) }),
+    /** Null puts Main back to the house named Main. */
+    saveMain: (main: SidebarMainSpace | null) => updateSettings({ sidebarMainSpace: main }),
     replaceAll: (spaces: readonly SidebarSpace[], placements: SidebarSpacePlacements) =>
       updateSettings({ sidebarSpaces: spaces, sidebarSpacePlacements: placements }),
   };
@@ -122,6 +129,7 @@ export function useSpaceActions() {
 
 export type SpaceDialogRequest =
   | { readonly kind: "create" }
+  | { readonly kind: "main" }
   | { readonly kind: "edit"; readonly space: SidebarSpace };
 
 /** The open space dialog; the switcher hosts it, the command palette opens it too. */

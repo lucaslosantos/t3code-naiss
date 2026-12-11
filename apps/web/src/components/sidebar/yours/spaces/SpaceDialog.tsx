@@ -16,15 +16,29 @@ import {
 } from "../../../ui/dialog";
 import { Input } from "../../../ui/input";
 import { SectionIconPicker } from "../SectionIconPicker";
+import { useMainSpaceLook } from "./MainSpace";
 import { nextSpaceColor } from "./spaces.logic";
-import { switchSpace, useSpaceActions, useSpaces, type SpaceDialogRequest } from "./spacesStore";
+import {
+  switchSpace,
+  useMainSpace,
+  useSpaceActions,
+  useSpaces,
+  type SpaceDialogRequest,
+} from "./spacesStore";
 
 export function SpaceDialog(props: { request: SpaceDialogRequest; onClose: () => void }) {
   const { request, onClose } = props;
   const gt = useGT();
   const spaces = useSpaces();
   const actions = useSpaceActions();
-  const initial = request.kind === "edit" ? request.space : null;
+  const mainLook = useMainSpaceLook();
+  const customMain = useMainSpace() !== null;
+  const initial =
+    request.kind === "edit"
+      ? request.space
+      : request.kind === "main"
+        ? { ...mainLook, icon: mainLook.icon ?? undefined }
+        : null;
   const [name, setName] = useState(initial?.name ?? "");
   const [color, setColor] = useState<string>(initial?.color ?? nextSpaceColor(spaces));
   const [icon, setIcon] = useState<SidebarSectionIcon | undefined>(initial?.icon);
@@ -34,8 +48,13 @@ export function SpaceDialog(props: { request: SpaceDialogRequest; onClose: () =>
   const submit = () => {
     const trimmed = name.trim();
     if (!trimmed) return;
+    if (request.kind === "main") {
+      void actions.saveMain({ name: trimmed, color, icon: icon ?? null });
+      onClose();
+      return;
+    }
     const space: SidebarSpace = {
-      id: initial?.id ?? randomUUID(),
+      id: request.kind === "edit" ? request.space.id : randomUUID(),
       name: trimmed,
       color,
       ...(icon ? { icon } : {}),
@@ -61,10 +80,14 @@ export function SpaceDialog(props: { request: SpaceDialogRequest; onClose: () =>
           }}
         >
           <DialogHeader>
-            <DialogTitle>{request.kind === "edit" ? gt`Edit space` : gt`New space`}</DialogTitle>
+            <DialogTitle>{request.kind === "create" ? gt`New space` : gt`Edit space`}</DialogTitle>
             {request.kind === "create" ? (
               <DialogDescription>
                 <T>Move threads and groups here with right-click → Move to space.</T>
+              </DialogDescription>
+            ) : request.kind === "main" ? (
+              <DialogDescription>
+                <T>Everything you haven't moved to another space lives here.</T>
               </DialogDescription>
             ) : null}
           </DialogHeader>
@@ -93,11 +116,24 @@ export function SpaceDialog(props: { request: SpaceDialogRequest; onClose: () =>
             </div>
           </DialogPanel>
           <DialogFooter>
+            {request.kind === "main" && customMain ? (
+              <Button
+                type="button"
+                variant="ghost"
+                className="sm:mr-auto"
+                onClick={() => {
+                  void actions.saveMain(null);
+                  onClose();
+                }}
+              >
+                <T>Reset</T>
+              </Button>
+            ) : null}
             <Button type="button" variant="outline" onClick={onClose}>
               <T>Cancel</T>
             </Button>
             <Button type="submit" disabled={!name.trim()}>
-              {request.kind === "edit" ? gt`Save` : gt`Create space`}
+              {request.kind === "create" ? gt`Create space` : gt`Save`}
             </Button>
           </DialogFooter>
         </form>

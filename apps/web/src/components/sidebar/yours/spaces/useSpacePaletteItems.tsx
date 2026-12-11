@@ -1,16 +1,18 @@
 // Fork-only: "Go to space" and "New space" in the command palette.
 import { useGT } from "gt-react";
-import { HouseIcon, LayersIcon, PlusIcon } from "lucide-react";
+import { LayersIcon, PlusIcon } from "lucide-react";
 
 import { ITEM_ICON_CLASS, type CommandPaletteActionItem } from "../../../CommandPalette.logic";
+import { MainSpaceGlyph, useMainSpaceLook } from "./MainSpace";
 import { openSpaceDialog, switchSpace, useActiveSpace, useSpaces } from "./spacesStore";
 
 export function useSpacePaletteItems(): CommandPaletteActionItem[] {
   const spaces = useSpaces();
   const active = useActiveSpace();
   const gt = useGT();
+  const main = useMainSpaceLook();
   const destinations = [
-    ...(active === null ? [] : [{ id: null, name: gt`Main` }]),
+    ...(active === null ? [] : [{ id: null, name: main.name }]),
     ...spaces.filter((space) => space.id !== active?.id),
   ];
   return [
@@ -19,12 +21,7 @@ export function useSpacePaletteItems(): CommandPaletteActionItem[] {
       value: `action:space:${space.id ?? "main"}`,
       title: gt`Go to space: ${{ name: space.name }}`,
       searchTerms: ["space", "switch", space.name],
-      icon:
-        space.id === null ? (
-          <HouseIcon className={ITEM_ICON_CLASS} />
-        ) : (
-          <LayersIcon className={ITEM_ICON_CLASS} />
-        ),
+      icon: space.id === null ? <MainSpaceGlyph /> : <LayersIcon className={ITEM_ICON_CLASS} />,
       run: async () => switchSpace(space.id),
     })),
     {

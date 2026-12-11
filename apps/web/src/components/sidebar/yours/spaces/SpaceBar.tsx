@@ -3,7 +3,7 @@
 import type { SidebarSpace } from "@t3tools/contracts";
 import { useAtomValue } from "@effect/atom-react";
 import { useGT } from "gt-react";
-import { HouseIcon, PlusIcon } from "lucide-react";
+import { PlusIcon } from "lucide-react";
 import { useEffect, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 
 import { isCommandPaletteOpen } from "~/commandPaletteBus";
@@ -15,6 +15,7 @@ import { threadShortcutContext } from "../../../Sidebar.logic";
 import { SharedTooltipTrigger } from "../../../ui/shared-tooltip";
 import { normalizeSectionColor, SECTION_COLOR_STYLES, SectionGlyph } from "../SectionIconPicker";
 import { resolveSectionIcon } from "../sectionIcons.logic";
+import { MainSpaceGlyph, useMainSpaceLook } from "./MainSpace";
 import { SpaceDialog } from "./SpaceDialog";
 import { spaceDropId, useSpaceDrag } from "./spaceDrag";
 import {
@@ -34,6 +35,7 @@ export function SpaceBar() {
   const active = useActiveSpace();
   const actions = useSpaceActions();
   const dialog = useSpaceDialog((state) => state.request);
+  const main = useMainSpaceLook();
   useSpaceSwipe(spaces.length > 0);
   useSpaceShortcuts(spaces.length > 0);
 
@@ -61,6 +63,20 @@ export function SpaceBar() {
       });
   };
 
+  // Main can be restyled but not moved or deleted: it holds everything not moved elsewhere.
+  const openMainMenu = (event: ReactMouseEvent) => {
+    event.preventDefault();
+    void readLocalApi()
+      ?.contextMenu.show(
+        [{ id: "edit", label: gt`Edit space…`, icon: "pencil" }],
+        { x: event.clientX, y: event.clientY },
+        "mouse",
+      )
+      .then((choice) => {
+        if (choice === "edit") openSpaceDialog({ kind: "main" });
+      });
+  };
+
   return (
     <>
       <div
@@ -70,10 +86,13 @@ export function SpaceBar() {
       >
         <SpaceTab
           dropId={spaceDropId(null)}
-          label={gt`Main`}
+          label={main.name}
           active={active === null}
+          color={normalizeSectionColor(main.color)}
           onClick={() => switchSpace(null)}
-          glyph={<HouseIcon aria-hidden className="size-3.5" />}
+          onDoubleClick={() => openSpaceDialog({ kind: "main" })}
+          onContextMenu={openMainMenu}
+          glyph={<MainSpaceGlyph />}
         />
         {spaces.map((space) => (
           <SpaceTab
@@ -109,7 +128,7 @@ export function SpaceBar() {
       </div>
       {dialog ? (
         <SpaceDialog
-          key={dialog.kind === "edit" ? dialog.space.id : "create"}
+          key={dialog.kind === "edit" ? dialog.space.id : dialog.kind}
           request={dialog}
           onClose={() => openSpaceDialog(null)}
         />
