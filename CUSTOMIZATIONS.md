@@ -2,6 +2,8 @@
 
 Newest first. Each entry: date, what changed (plain words), merge commit.
 
+- 2026-12-11: Spaces are now places instead of filters. Every thread, folder and pinned thread lives in exactly one space, and anything you never moved stays in Main (the house). Right-click a thread (or several selected) or a folder's menu → Move to space. A folder always moves whole; moving one thread out of a folder takes it out of that folder. New threads land in the space you started them in, threads started by another thread follow it, and deleting a space sends its things back to Main. The phone app is unchanged. Threads from your old project-based spaces were moved over automatically. (merge 656c082d2e)
+
 - 2026-12-11: Spaces, like Arc: a row at the bottom of the sidebar holds Everything plus your own spaces (each a name, color or icon, and a set of projects). The sidebar shows only the open space's threads. Switch by clicking, swiping sideways with two fingers on the sidebar, ⌘⌥←/→, or the command palette; opening a thread from another space jumps there. Right-click a space to edit, reorder or delete it. (merge 5dfb8085ff)
 
 - 2026-12-09: Review workflows are saved in the machine's settings instead of the app's browser storage, so a cleared storage can't lose them again and every window and device sees the same list. Workflows still in browser storage move over on their own. "review trio" for mobile-app was restored from its last run. (merge 5736dd7601)
