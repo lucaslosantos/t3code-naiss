@@ -1,14 +1,14 @@
-// Fork-only: carry a thread, a selection or a whole group to another space while dragging it,
-// like Arc. Resting on a space tab opens that space with the item still in hand; letting go on a
-// tab, or anywhere in the sidebar after the space changed, moves it there. The sidebar's pointer
-// sensor calls these outside React, so state lives in a store.
+// Fork-only: carry a dragged thread, selection or group to another space, like Arc. A sideways
+// nudge or a rest on a space tab opens that space with the item in hand; dropping there moves it.
+// The sidebar's pointer sensor calls these outside React, so state lives in a store.
 import { create } from "zustand";
 
 import { useThreadSelectionStore } from "~/threadSelectionStore";
 import type { SpaceId } from "./spaces.logic";
-import { readActiveSpaceId, switchSpace } from "./spacesStore";
+import { canStepActiveSpace, readActiveSpaceId, stepActiveSpace, switchSpace } from "./spacesStore";
 
 const HOVER_SWITCH_MS = 450;
+const NUDGE_PX = 56;
 const MAIN_DROP_ID = "main";
 
 export interface SpaceDragItem {
@@ -46,6 +46,22 @@ const spaceAt = (point: { x: number; y: number }): SpaceId | undefined => {
 };
 
 let hoverTimer: ReturnType<typeof setTimeout> | undefined;
+let nudgeFromX: number | null = null;
+
+// Past the sidebar's right edge the drag becomes chat context, so only sideways travel inside
+// the sidebar steps spaces. Each step re-anchors, so nudging back returns.
+function nudgeSpace(point: { x: number; y: number }) {
+  if (!under(point, "[data-spaces-swipe]")) {
+    nudgeFromX = null;
+    return;
+  }
+  if (nudgeFromX === null) nudgeFromX = point.x;
+  const offset = point.x - nudgeFromX;
+  if (Math.abs(offset) < NUDGE_PX) return;
+  const direction = offset > 0 ? 1 : -1;
+  nudgeFromX = point.x;
+  if (canStepActiveSpace(direction)) stepActiveSpace(direction);
+}
 
 /** True while the pointer is on a space tab, so the list holds still under it. */
 export function spaceDragMove(
@@ -75,6 +91,7 @@ export function spaceDragMove(
       hoverTimer = setTimeout(() => switchSpace(hover), HOVER_SWITCH_MS);
     }
   }
+  if (hover === undefined) nudgeSpace(point);
   return hover !== undefined;
 }
 
@@ -95,6 +112,7 @@ export function spaceDragDrop(point: { x: number; y: number }): boolean {
 
 export function endSpaceDrag() {
   clearTimeout(hoverTimer);
+  nudgeFromX = null;
   if (useSpaceDrag.getState().item !== null)
     useSpaceDrag.setState({ item: null, hover: undefined });
 }
