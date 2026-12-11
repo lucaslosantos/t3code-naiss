@@ -3,7 +3,7 @@
 import type { SidebarSpace } from "@t3tools/contracts";
 import { useAtomValue } from "@effect/atom-react";
 import { useGT } from "gt-react";
-import { LayersIcon, PlusIcon } from "lucide-react";
+import { HouseIcon, PlusIcon } from "lucide-react";
 import { useEffect, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 
 import { isCommandPaletteOpen } from "~/commandPaletteBus";
@@ -11,7 +11,6 @@ import { resolveShortcutCommand } from "~/keybindings";
 import { readLocalApi } from "~/localApi";
 import { primaryServerKeybindingsAtom } from "~/state/server";
 import { cn, isMacPlatform } from "~/lib/utils";
-import { useUiStateStore } from "~/uiStateStore";
 import { threadShortcutContext } from "../../../Sidebar.logic";
 import { SharedTooltipTrigger } from "../../../ui/shared-tooltip";
 import { normalizeSectionColor, SECTION_COLOR_STYLES, SectionGlyph } from "../SectionIconPicker";
@@ -69,10 +68,10 @@ export function SpaceBar() {
         className="flex min-w-0 items-center justify-center gap-0.5 px-1"
       >
         <SpaceTab
-          label={gt`Everything`}
+          label={gt`Main`}
           active={active === null}
           onClick={() => switchSpace(null)}
-          glyph={<LayersIcon aria-hidden className="size-3.5" />}
+          glyph={<HouseIcon aria-hidden className="size-3.5" />}
         />
         {spaces.map((space) => (
           <SpaceTab
@@ -97,14 +96,7 @@ export function SpaceBar() {
             <button
               type="button"
               aria-label={gt`New space`}
-              onClick={() =>
-                openSpaceDialog({
-                  kind: "create",
-                  // Projects the picker narrowed to start in the new space.
-                  projectKeys:
-                    active === null ? useUiStateStore.getState().sidebarProjectScopeKeys : [],
-                })
-              }
+              onClick={() => openSpaceDialog({ kind: "create" })}
               className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-sidebar-muted-foreground outline-none transition-colors hover:bg-sidebar-row-hover hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70"
             >
               <PlusIcon className="size-3.5" />

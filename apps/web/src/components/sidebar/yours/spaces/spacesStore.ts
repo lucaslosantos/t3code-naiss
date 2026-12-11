@@ -1,6 +1,6 @@
 // Fork-only: the spaces live in the primary machine's server settings, so every window and device
 // shares them and a cleared browser storage keeps them. Which space is open is per window.
-import type { SidebarSpace } from "@t3tools/contracts";
+import type { SidebarSpace, SidebarSpacePlacements } from "@t3tools/contracts";
 import { useAtomValue } from "@effect/atom-react";
 import * as Schema from "effect/Schema";
 import { create } from "zustand";
@@ -16,6 +16,7 @@ import { primaryServerSettingsAtom } from "~/state/server";
 import { useUiStateStore } from "~/uiStateStore";
 import {
   moveSpaceIn,
+  placeInSpace,
   removeSpaceIn,
   resolveActiveSpace,
   saveSpaceIn,
@@ -30,6 +31,10 @@ export function useSpaces(): readonly SidebarSpace[] {
   return useAtomValue(primaryServerSettingsAtom).sidebarSpaces;
 }
 
+export function useSpacePlacements(): SidebarSpacePlacements {
+  return useAtomValue(primaryServerSettingsAtom).sidebarSpacePlacements;
+}
+
 function useActiveSpaceId(): SpaceId {
   return useLocalStorage(ACTIVE_SPACE_KEY, null, ActiveSpaceId)[0];
 }
@@ -40,6 +45,10 @@ export function useActiveSpace(): SidebarSpace | null {
 
 function readSpaces(): readonly SidebarSpace[] {
   return appAtomRegistry.get(primaryServerSettingsAtom).sidebarSpaces;
+}
+
+function readPlacements(): SidebarSpacePlacements {
+  return appAtomRegistry.get(primaryServerSettingsAtom).sidebarSpacePlacements;
 }
 
 export function readActiveSpaceId(): SpaceId {
@@ -87,25 +96,35 @@ export function stepActiveSpace(direction: -1 | 1) {
   switchSpace(stepSpace(readSpaces(), readActiveSpaceId(), direction));
 }
 
-/** The settings patch replaces the whole list, so each write starts from the latest copy. */
+/** Each settings patch replaces a whole value, so every write starts from the latest copy. */
 export function useSpaceActions() {
   const updateSettings = useUpdatePrimarySettings();
-  const write = (next: readonly SidebarSpace[]) => updateSettings({ sidebarSpaces: next });
   return {
-    save: (space: SidebarSpace) => write(saveSpaceIn(readSpaces(), space)),
+    save: (space: SidebarSpace) =>
+      updateSettings({ sidebarSpaces: saveSpaceIn(readSpaces(), space) }),
     remove: (id: string) => {
       if (readActiveSpaceId() === id) switchSpace(null);
-      return write(removeSpaceIn(readSpaces(), id));
+      const next = removeSpaceIn(readSpaces(), readPlacements(), id);
+      return updateSettings({
+        sidebarSpaces: next.spaces,
+        sidebarSpacePlacements: next.placements,
+      });
     },
-    move: (id: string, direction: -1 | 1) => write(moveSpaceIn(readSpaces(), id, direction)),
+    move: (id: string, direction: -1 | 1) =>
+      updateSettings({ sidebarSpaces: moveSpaceIn(readSpaces(), id, direction) }),
+    /** Keys from threadPlacementKey or groupPlacementKey. */
+    place: (keys: readonly string[], spaceId: SpaceId) =>
+      updateSettings({ sidebarSpacePlacements: placeInSpace(readPlacements(), keys, spaceId) }),
+    replaceAll: (spaces: readonly SidebarSpace[], placements: SidebarSpacePlacements) =>
+      updateSettings({ sidebarSpaces: spaces, sidebarSpacePlacements: placements }),
   };
 }
 
 export type SpaceDialogRequest =
-  | { readonly kind: "create"; readonly projectKeys: readonly string[] }
+  | { readonly kind: "create" }
   | { readonly kind: "edit"; readonly space: SidebarSpace };
 
-/** The open space dialog; the switcher hosts it, the sidebar's empty space hint opens it too. */
+/** The open space dialog; the switcher hosts it, the command palette opens it too. */
 export const useSpaceDialog = create<{ request: SpaceDialogRequest | null }>(() => ({
   request: null,
 }));
