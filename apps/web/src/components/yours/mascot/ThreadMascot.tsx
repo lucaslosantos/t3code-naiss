@@ -31,7 +31,9 @@ import {
   useMascotHerd,
 } from "./mascotHerd.state";
 import { lightWorkspaceRow } from "./workspaceGlow";
-import { useMainSpaceLook } from "../../sidebar/yours/spaces/MainSpace";
+import { normalizeSectionColor, SectionGlyph } from "../../sidebar/yours/SectionIconPicker";
+import { resolveSectionIcon } from "../../sidebar/yours/sectionIcons.logic";
+import { MainSpaceGlyph, useMainSpaceLook } from "../../sidebar/yours/spaces/MainSpace";
 import { useActiveSpace, useSpaces } from "../../sidebar/yours/spaces/spacesStore";
 
 RuntimeLoader.setWasmUrl(wasmUrl);
@@ -215,12 +217,15 @@ function MiniMascot({
 
 function NextPill({
   member,
+  mark,
   label,
   count,
   shortcut,
   onGo,
 }: {
   member: HerdMember;
+  /** The status dot, or the target space's icon in its color. */
+  mark: React.ReactNode;
   label: string;
   count: number;
   shortcut: string | null;
@@ -239,10 +244,7 @@ function NextPill({
           />
         }
       >
-        <span
-          aria-hidden="true"
-          className={`size-1.5 shrink-0 rounded-full ${moodDots[member.mood as keyof typeof moodDots]}`}
-        />
+        {mark}
         {label}
         {count > 1 ? <span className="text-muted-foreground tabular-nums">{count}</span> : null}
         {shortcut ? <span className="text-muted-foreground max-sm:hidden">{shortcut}</span> : null}
@@ -304,12 +306,10 @@ export default function ThreadMascot({
   const gt = useGT();
   const spaces = useSpaces();
   const mainName = useMainSpaceLook().name;
-  const awaySpaceName =
-    nextAway === null
-      ? ""
-      : nextAway.space === null
-        ? mainName
-        : (spaces.find((candidate) => candidate.id === nextAway.space)?.name ?? mainName);
+  const awaySpace =
+    nextAway?.space == null
+      ? undefined
+      : spaces.find((candidate) => candidate.id === nextAway.space);
   const [position, savePosition] = useLocalStorage(
     "t3code:luko:mascot-position",
     { x: 0.98, y: 0.14 },
@@ -404,18 +404,30 @@ export default function ThreadMascot({
   };
 
   if (!companionUrl) return null;
+  const pillCount = Number(nextUp !== null) + Number(nextAway !== null);
   const pills =
-    nextUp === null && nextAway === null ? null : (
+    pillCount === 0 ? null : (
       <div
         // The composer's own lane and width, so the pill's edge lines up with the message box.
         className="chat-composer-lane pointer-events-none absolute inset-x-0 z-30"
-        style={{ bottom: pillBottom }}
+        // A new thread centres its composer, which would lift the pills into the header; keep a gap.
+        style={{ bottom: `min(${pillBottom}px, 100% - ${pillCount * 30 + 10}px)` }}
       >
         <div className="mx-auto flex w-full max-w-(--chat-content-max-width) flex-col items-end gap-1.5">
           {nextAway ? (
             <NextPill
               member={nextAway}
-              label={gt`Next in ${awaySpaceName}`}
+              mark={
+                awaySpace ? (
+                  <SectionGlyph
+                    icon={resolveSectionIcon(awaySpace.icon)}
+                    color={normalizeSectionColor(awaySpace.color)}
+                  />
+                ) : (
+                  <MainSpaceGlyph />
+                )
+              }
+              label={gt`Next in ${{ space: awaySpace?.name ?? mainName }}`}
               count={forYou.length - forYouHere}
               shortcut={awayShortcut}
               onGo={() => goNext(true)}
@@ -424,6 +436,12 @@ export default function ThreadMascot({
           {nextUp ? (
             <NextPill
               member={nextUp}
+              mark={
+                <span
+                  aria-hidden="true"
+                  className={`size-1.5 shrink-0 rounded-full ${moodDots[nextUp.mood as keyof typeof moodDots]}`}
+                />
+              }
               label={gt`Next unread`}
               count={forYouHere}
               shortcut={nextShortcut}
