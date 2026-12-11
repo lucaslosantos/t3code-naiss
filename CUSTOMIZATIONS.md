@@ -2,6 +2,8 @@
 
 Newest first. Each entry: date, what changed (plain words), merge commit.
 
+- 2026-12-12: Carrying a thread (or a selection, or a whole folder) to another space no longer needs the tabs at the bottom: while holding it, move it a little left or right inside the sidebar and the neighbouring space slides in with it still in hand. Keep going to skip further, go back the other way to return, and let go wherever you want it. (merge f1776b86ba)
+
 - 2026-12-11: The "Next in <space>" button shows that space's own icon and color and names the space (it said "other" before). On a blank new chat it no longer rides up against the top bar. (merge 4d01797991)
 
 - 2026-12-11: "Next unread" (⇧⌘U) now stays inside the space you're in. When something wants you in another space, a second button above it says "Next in <that space>" (⌥⌘U, or the command palette) and takes you there, switching the sidebar along. (merge 7b8f626561)
