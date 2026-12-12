@@ -1,3 +1,4 @@
+// oxlint-disable t3code/no-mock-soup-in-tests -- Fork-only: written before this rule; the mocks stand in for the pull request and connection layers.
 import { createMemoryHistory } from "@tanstack/react-router";
 import { DEFAULT_CLIENT_SETTINGS } from "@t3tools/contracts/settings";
 import type * as Context from "effect/Context";

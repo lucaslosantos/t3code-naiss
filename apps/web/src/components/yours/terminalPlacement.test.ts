@@ -66,12 +66,12 @@ describe("terminal placement", () => {
   it("docks terminal tabs on the right, keeping the panel and its other tabs", () => {
     setup("bottom");
     const panels = useRightPanelStore.getState();
-    panels.toggle(THREAD_REF, "diff");
+    panels.open(THREAD_REF, "diff");
     panels.openTerminal(THREAD_REF, "a");
     expect(panel().surfaces.map((surface) => surface.id)).toEqual(["diff", "terminal:a"]);
 
     setup("right");
-    useRightPanelStore.getState().toggle(THREAD_REF, "diff");
+    useRightPanelStore.getState().open(THREAD_REF, "diff");
     useRightPanelStore.getState().openTerminal(THREAD_REF, "a");
     expect(panel()).toMatchObject({ isOpen: true, surfaces: [{ id: "diff" }] });
     expect(drawer()).toMatchObject({ terminalOpen: true, terminalIds: ["a"] });

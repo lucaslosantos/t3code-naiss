@@ -34,6 +34,7 @@ import {
   updateRightTerminalDockLayout,
   useRightTerminalDockLayout,
 } from "./rightTerminalDockStore";
+import { useOwnerWindow } from "~/lib/ownerWindow";
 import { setRightDockTerminalHost } from "./terminalHosts";
 import { TerminalPlacementMenu } from "./TerminalPlacementMenu";
 import { clampTerminalPaneRatio, terminalPaneRatioFromDrag } from "./terminalPlacement.logic";
@@ -232,10 +233,11 @@ function RightTerminalDockHeader(props: {
     if (props.collapsed) updateRightTerminalDockLayout({ collapsed: false });
     focusTerminal(threadRef, tab.terminalId);
   };
+  const view = useOwnerWindow();
   const requestClose = (tab: DockTerminalTab) => {
     if (!canOperate) return;
     const [first, ...rest] = tab.terminalIds.map(labelFor);
-    void confirmTerminalClose([first ?? tab.label, ...rest]).then((confirmed) => {
+    void confirmTerminalClose([first ?? tab.label, ...rest], view).then((confirmed) => {
       if (!confirmed || !readEnvironmentScope(threadRef.environmentId, AuthTerminalOperateScope)) {
         return;
       }

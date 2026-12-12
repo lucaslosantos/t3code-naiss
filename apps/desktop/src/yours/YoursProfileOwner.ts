@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - Runs before Electron is ready, beside the synchronous single-instance lock.
+// oxlint-disable effecttsgo/node-builtin-import -- Runs before Electron is ready, beside the synchronous single-instance lock.
 /**
  * Fork-only: every T3 Code build shares the `t3code-v2` Electron profile and `~/.t3`, so Chromium's
  * single-instance lock lets one run at a time. Upstream quits the loser silently; name the winner.
