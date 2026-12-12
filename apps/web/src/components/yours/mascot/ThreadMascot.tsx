@@ -16,6 +16,7 @@ import {
 } from "react";
 
 import { isCommandPaletteOpen } from "../../../commandPaletteBus";
+import { readLocalApi } from "../../../localApi";
 import { useLocalStorage } from "../../../hooks/useLocalStorage";
 import { resolveShortcutCommand, shortcutLabelForCommand } from "../../../keybindings";
 import { primaryServerKeybindingsAtom } from "../../../state/server";
@@ -23,6 +24,14 @@ import { buildThreadRouteParams } from "../../../threadRoutes";
 import { threadShortcutContext } from "../../Sidebar.logic";
 import { Button } from "../../ui/button";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../../ui/tooltip";
+import {
+  canDock,
+  mascotArrived,
+  roomAnchor,
+  roomBobTop,
+  useMascotDocked,
+  useMascotRoom,
+} from "./mascotDock.state";
 import { nextForYou, wantsYou, type HerdMember, type MascotMood } from "./mascotHerd.logic";
 import {
   companionUrl,
@@ -323,9 +332,30 @@ export default function ThreadMascot({
     startY: number;
     moved: boolean;
     at: typeof position | null;
+    /** The room's box while the drag is still inside it; leaving it undocks. */
+    room: DOMRect | null;
   } | null>(null);
+  const [wantsDock, setDocked] = useMascotDocked();
+  const room = useMascotRoom();
+  const docked = room !== null && moving === null;
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the sidebar's room is only kept while a companion is on screen
+  useEffect(() => mascotArrived(), []);
+  // Going home or leaving it is a glide; following the room as the sidebar moves is not.
+  const [gliding, setGliding] = useState(false);
+  const [wasHome, setWasHome] = useState(room !== null);
+  if (wasHome !== (room !== null)) {
+    setWasHome(room !== null);
+    setGliding(true);
+  }
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the glide ends on a timer
+  useEffect(() => {
+    if (!gliding) return;
+    const timer = setTimeout(() => setGliding(false), 400);
+    return () => clearTimeout(timer);
+  }, [gliding]);
   const { x, y } = moving ?? position;
-  const dirX = clamp(x) > 0.5 ? -1 : 1;
+  // The room is in the left sidebar, so its stack opens over the conversation.
+  const dirX = docked ? 1 : clamp(x) > 0.5 ? -1 : 1;
   const shown = herd.slice(0, maxMinis);
   const overflow = herd.length - shown.length;
   const [hovered, setHovered] = useState(false);
@@ -396,6 +426,36 @@ export default function ThreadMascot({
       stopRequests();
     };
   }, [keybindings]);
+  const openMenu = async (at: { x: number; y: number }) => {
+    const api = readLocalApi();
+    if (!api) return;
+    const clicked = await api.contextMenu
+      .show(
+        [
+          ...(nextUp ? [{ id: "next" as const, label: gt`Next unread` }] : []),
+          ...(nextAway
+            ? [
+                {
+                  id: "away" as const,
+                  label: gt`Next in ${{ space: awaySpace?.name ?? mainName }}`,
+                },
+              ]
+            : []),
+          ...(canDock
+            ? [
+                wantsDock
+                  ? { id: "undock" as const, label: gt`Undock`, icon: "pin-off" }
+                  : { id: "dock" as const, label: gt`Dock in sidebar`, icon: "pin" },
+              ]
+            : []),
+        ],
+        at,
+      )
+      .catch(() => null);
+    if (clicked === "next") goNext(false);
+    else if (clicked === "away") goNext(true);
+    else if (clicked !== null) setDocked(clicked === "dock");
+  };
   const hover = (next: boolean) => {
     clearTimeout(closeTimer.current);
     if (next) return setHovered(true);
@@ -462,8 +522,22 @@ export default function ThreadMascot({
             onPointerEnter={() => hover(true)}
             onPointerLeave={() => hover(false)}
             style={{
-              left: `calc(${100 * clamp(x)}% - ${size * clamp(x)}px)`,
-              top: `calc(${100 * clamp(y)}% - ${size * clamp(y)}px)`,
+              ...(docked
+                ? {
+                    // Fixed, so the room in the sidebar is an anchor this layer is allowed to follow.
+                    position: "fixed",
+                    positionAnchor: roomAnchor,
+                    left: `calc(anchor(center) - ${size / 2}px)`,
+                    top: `calc(anchor(top) + ${roomBobTop}px)`,
+                  }
+                : {
+                    left: `calc(${100 * clamp(x)}% - ${size * clamp(x)}px)`,
+                    top: `calc(${100 * clamp(y)}% - ${size * clamp(y)}px)`,
+                  }),
+              transition:
+                gliding && moving === null
+                  ? `left ${flightMs}ms ${flightEasing}, top ${flightMs}ms ${flightEasing}`
+                  : undefined,
             }}
           >
             {open && hovered ? (
@@ -535,6 +609,7 @@ export default function ThreadMascot({
                   startY: event.clientY,
                   moved: false,
                   at: null,
+                  room: room?.getBoundingClientRect() ?? null,
                 };
                 event.currentTarget.setPointerCapture(event.pointerId);
               }}
@@ -568,17 +643,32 @@ export default function ThreadMascot({
                   ),
                 };
                 setMoving(drag.current.at);
+                const home = drag.current.room;
+                if (
+                  home &&
+                  (event.clientX < home.left ||
+                    event.clientX > home.right ||
+                    event.clientY < home.top ||
+                    event.clientY > home.bottom)
+                ) {
+                  drag.current.room = null;
+                  setDocked(false);
+                }
               }}
               onPointerUp={(event) => {
                 if (!drag.current || !event.currentTarget.hasPointerCapture(event.pointerId))
                   return;
-                if (drag.current.moved || goNext(false) || goNext(true)) return;
+                if (drag.current.moved) return;
                 playReaction("boop");
+                const box = event.currentTarget.getBoundingClientRect();
+                void openMenu({ x: Math.round(box.left), y: Math.round(box.bottom) });
               }}
               onLostPointerCapture={() => {
                 // Every way a drag ends lands here; save the pointer's spot, not the last render's.
                 if (drag.current?.at) {
-                  savePosition(drag.current.at);
+                  // Let go inside the room and it walks back to its spot; anywhere else it stays put.
+                  if (drag.current.room) setGliding(true);
+                  else savePosition(drag.current.at);
                   playReaction("perk");
                 }
                 drag.current = null;

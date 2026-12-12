@@ -115,6 +115,7 @@ import { useSidebarPendingFileDropStore } from "../sidebarPendingFileDropStore";
 import { SidebarFolderDrop } from "./sidebar/SidebarFolderDrop";
 import { endSpaceDrag, spaceDragDrop, spaceDragMove } from "./sidebar/yours/spaces/spaceDrag";
 import { useSidebarSpaces } from "./sidebar/yours/spaces/useSidebarSpaces";
+import { withMascotDock } from "./yours/mascot/MascotDock";
 import {
   buildProjectGroups,
   memberIconFallbacks,
@@ -4141,7 +4142,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                           break;
                       }
                     }
-                    return items;
+                    // Fork-only: the companion's room sits right above the shelves.
+                    return withMascotDock(items);
                   })()}
                   {settledShelfExpanded && hiddenSettledCount > 0 ? (
                     <li className="list-none">
