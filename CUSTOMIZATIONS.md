@@ -2,6 +2,8 @@
 
 Newest first. Each entry: date, what changed (plain words), merge commit.
 
+- 2026-12-12: When the companion is docked, its stack of small mascots opens inside the room instead of spilling over the conversation: the companion stands at the room's left wall and the row closes up to fit the sidebar's width. (merge a8b282edd0)
+
 - 2026-12-12: The companion can be docked: it gets its own mint room in the sidebar, right above the Working/Snoozed/Settled shelves, where nothing covers it. Click the companion for a small menu (Next unread, Dock in sidebar / Undock); the room has an undock button, and dragging the companion out of the room sets it free too. Also in the command palette. (merge 78e9ba8d09)
 
 - 2026-12-12: Updated to the official version (e05d775a4f). All your customizations kept. "Move to space" stays at the top of the thread menus, which are now grouped the official way; group headings keep your tint and icon and gain the official pull-request count. The pull request bar's "Queued" status now reads GitHub's merge queue the official way. (merge 9762c0c338)
