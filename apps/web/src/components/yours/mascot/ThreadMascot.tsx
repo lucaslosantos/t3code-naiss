@@ -4,6 +4,7 @@ import fallbackUrl from "@rive-app/canvas/rive_fallback.wasm?url";
 import { useAtomValue } from "@effect/atom-react";
 import { useNavigate } from "@tanstack/react-router";
 import { useGT } from "gt-react";
+import { PinOffIcon } from "lucide-react";
 import { createPortal } from "react-dom";
 import * as Schema from "effect/Schema";
 import {
@@ -89,6 +90,8 @@ const miniDrop = miniTop + mini / 2 - size / 2;
 /** Docked: the gap to the room's walls, and how far the first small mascot's centre opens. */
 const roomPad = 6;
 const roomFirst = 46;
+/** Naiss green washed into the theme's background, as on the companion's cards in the mobile app. */
+const mint = (percent: number) => `color-mix(in srgb, #03E888 ${percent}%, var(--background))`;
 const flightMs = 460;
 const flightEasing = "cubic-bezier(0.22, 1, 0.36, 1)";
 
@@ -397,14 +400,26 @@ export default function ThreadMascot({
     },
     [],
   );
-  // In the room the row closes up until the last mascot (and the "+N" after it) fits inside.
-  const roomRow = roomWidth - roomPad - size / 2 - mini / 2 - roomPad;
+  // In the room the row closes up until the last mascot (or the "+N" after it) fits inside, and
+  // the whole group stays centred, so opening it walks the companion to the left.
+  const roomInner = roomWidth - 2 * roomPad;
   const roomStep = Math.min(
     44,
-    Math.max(14, roomRow - roomFirst) / Math.max(1, shown.length - 1 + (overflow > 0 ? 0.8 : 0)),
+    Math.max(
+      14,
+      overflow > 0
+        ? (roomInner - size / 2 - roomFirst - 2) / shown.length
+        : (roomInner - size / 2 - roomFirst - mini / 2) / Math.max(1, shown.length - 1),
+    ),
   );
-  const spreadAt = (index: number) =>
-    docked && withFriends ? roomFirst + index * roomStep : spread(index);
+  const spreadAt = (index: number) => (docked ? roomFirst + index * roomStep : spread(index));
+  const groupWidth = !withFriends
+    ? size
+    : open
+      ? size / 2 +
+        (overflow > 0 ? spreadAt(shown.length) + 2 : spreadAt(shown.length - 1) + mini / 2)
+      : Math.max(size, size / 2 + tucked(shown.length - 1) + mini / 2);
+  const roomLeft = Math.max(roomPad, (roomWidth - groupWidth) / 2);
   const offsetOf = (index: number) => dirX * (open ? spreadAt(index) : tucked(index));
   const openMember = (member: HerdMember, offset: number) => {
     flight = { from: threadKey, to: member.key, offset, at: Date.now() };
@@ -536,6 +551,49 @@ export default function ThreadMascot({
       {createPortal(
         // The desktop title bar drags the window and swallows clicks unless what sits on it opts out.
         <div ref={stage} className="pointer-events-none fixed inset-0 z-30">
+          {room ? (
+            <div
+              className="fixed overflow-hidden rounded-2xl"
+              style={{
+                positionAnchor: roomAnchor,
+                left: "anchor(left)",
+                top: "anchor(top)",
+                width: "anchor-size(width)",
+                height: "anchor-size(height)",
+                background: mint(10),
+              }}
+            >
+              <div
+                aria-hidden="true"
+                className="absolute"
+                style={{
+                  left: "-35%",
+                  top: "76%",
+                  width: "170%",
+                  height: "60%",
+                  borderRadius: "50%",
+                  background: mint(19),
+                }}
+              />
+              <span className="pointer-events-auto absolute top-1 right-1 opacity-50 transition-opacity [-webkit-app-region:no-drag] focus-within:opacity-100 hover:opacity-100">
+                <Tooltip>
+                  <TooltipTrigger
+                    render={
+                      <Button
+                        aria-label={gt`Undock companion`}
+                        onClick={() => setDocked(false)}
+                        size="icon-xs"
+                        variant="ghost"
+                      />
+                    }
+                  >
+                    <PinOffIcon />
+                  </TooltipTrigger>
+                  <TooltipPopup side="top">{gt`Undock`}</TooltipPopup>
+                </Tooltip>
+              </span>
+            </div>
+          ) : null}
           <div
             className="absolute size-[76px]"
             onPointerEnter={() => hover(true)}
@@ -546,10 +604,9 @@ export default function ThreadMascot({
                     // Fixed, so the room in the sidebar is an anchor this layer is allowed to follow.
                     position: "fixed",
                     positionAnchor: roomAnchor,
-                    // With friends it stands at the left wall, so their row has the rest of the room.
-                    left: withFriends
-                      ? `calc(anchor(left) + ${roomPad}px)`
-                      : `calc(anchor(center) - ${size / 2}px)`,
+                    left: "anchor(left)",
+                    // Its place along the room moves apart from the anchor, which must be followed at once.
+                    translate: `${roomLeft}px 0`,
                     top: `calc(anchor(top) + ${roomBobTop}px)`,
                   }
                 : {
@@ -557,9 +614,11 @@ export default function ThreadMascot({
                     top: `calc(${100 * clamp(y)}% - ${size * clamp(y)}px)`,
                   }),
               transition:
-                docked || (gliding && moving === null)
-                  ? `left ${flightMs}ms ${flightEasing}, top ${flightMs}ms ${flightEasing}`
-                  : undefined,
+                moving !== null
+                  ? undefined
+                  : gliding
+                    ? `left ${flightMs}ms ${flightEasing}, top ${flightMs}ms ${flightEasing}, translate ${flightMs}ms ${flightEasing}`
+                    : "translate 300ms ease-out",
             }}
           >
             {open && hovered ? (
@@ -604,7 +663,7 @@ export default function ThreadMascot({
             ) : null}
             {overflow > 0 ? (
               <span
-                className="absolute flex h-5 min-w-7 -translate-x-1/2 items-center justify-center rounded-full border border-border bg-popover px-1.5 text-2xs font-medium text-muted-foreground shadow-xs transition-opacity duration-300 motion-reduce:transition-none"
+                className="absolute z-20 flex h-5 min-w-7 -translate-x-1/2 items-center justify-center rounded-full border border-border bg-popover px-1.5 text-2xs font-medium text-muted-foreground shadow-xs transition-opacity duration-300 motion-reduce:transition-none"
                 style={{
                   left: size / 2 + dirX * (spreadAt(shown.length) - 12),
                   top: miniTop + mini - 26,

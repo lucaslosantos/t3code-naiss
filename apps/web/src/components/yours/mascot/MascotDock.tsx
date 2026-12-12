@@ -1,10 +1,6 @@
-import { useGT } from "gt-react";
 import { isValidElement, type ReactNode } from "react";
-import { PinOffIcon } from "lucide-react";
 
-import { Button } from "../../ui/button";
 import { useSidebar } from "../../ui/sidebar";
-import { Tooltip, TooltipPopup, TooltipTrigger } from "../../ui/tooltip";
 import {
   canDock,
   roomAnchor,
@@ -15,18 +11,14 @@ import {
 } from "./mascotDock.state";
 import { companionUrl } from "./mascotHerd.state";
 
-/** Naiss green washed into the theme's background, as on the companion's cards in the mobile app. */
-const mint = (percent: number) => `color-mix(in srgb, #03E888 ${percent}%, var(--background))`;
-
 /**
- * The companion's room: a mint meadow above the sidebar's shelves that nothing else can cover.
- * The companion itself stays in its own layer and stands here by anchor, so it can be dragged out.
+ * The room's place in the sidebar, above the shelves. It is only the space: the room is painted in
+ * the companion's own layer on top of it, so the two stay together while the list slides or fades.
  */
 function MascotDock() {
-  const [docked, setDocked] = useMascotDocked();
+  const [docked] = useMascotDocked();
   const present = useMascotPresent();
   const { isMobile, open } = useSidebar();
-  const gt = useGT();
   if (!docked || !present || isMobile || !open || !canDock || !companionUrl) return null;
   return (
     // Sticks to whichever edge the list scrolls it past, and takes over the shelves' push to the bottom.
@@ -35,39 +27,8 @@ function MascotDock() {
         ref={(room) => {
           setMascotRoom(room);
         }}
-        className="group/room relative overflow-hidden rounded-2xl"
-        style={{ height: roomHeight, anchorName: roomAnchor, background: mint(10) }}
-      >
-        <div
-          aria-hidden="true"
-          className="absolute"
-          style={{
-            left: "-35%",
-            top: "76%",
-            width: "170%",
-            height: "60%",
-            borderRadius: "50%",
-            background: mint(19),
-          }}
-        />
-        <span className="absolute top-1 right-1 opacity-50 transition-opacity group-hover/room:opacity-100 focus-within:opacity-100">
-          <Tooltip>
-            <TooltipTrigger
-              render={
-                <Button
-                  aria-label={gt`Undock companion`}
-                  onClick={() => setDocked(false)}
-                  size="icon-xs"
-                  variant="ghost"
-                />
-              }
-            >
-              <PinOffIcon />
-            </TooltipTrigger>
-            <TooltipPopup side="top">{gt`Undock`}</TooltipPopup>
-          </Tooltip>
-        </span>
-      </div>
+        style={{ height: roomHeight, anchorName: roomAnchor }}
+      />
     </li>
   );
 }
