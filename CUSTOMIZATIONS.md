@@ -2,6 +2,8 @@
 
 Newest first. Each entry: date, what changed (plain words), merge commit.
 
+- 2026-12-12: Updated to the official version (e05d775a4f). All your customizations kept. "Move to space" stays at the top of the thread menus, which are now grouped the official way; group headings keep your tint and icon and gain the official pull-request count. The pull request bar's "Queued" status now reads GitHub's merge queue the official way. (merge 9762c0c338)
+
 - 2026-12-12: Carrying a thread (or a selection, or a whole folder) to another space no longer needs the tabs at the bottom: while holding it, move it a little left or right inside the sidebar and the neighbouring space slides in with it still in hand. Keep going to skip further, go back the other way to return, and let go wherever you want it. (merge f1776b86ba)
 
 - 2026-12-11: The "Next in <space>" button shows that space's own icon and color and names the space (it said "other" before). On a blank new chat it no longer rides up against the top bar. (merge 4d01797991)
