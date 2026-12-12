@@ -16,6 +16,7 @@ import {
 } from "react";
 
 import { isCommandPaletteOpen } from "../../../commandPaletteBus";
+import { observeResize } from "../../../lib/observeResize";
 import { readLocalApi } from "../../../localApi";
 import { useLocalStorage } from "../../../hooks/useLocalStorage";
 import { resolveShortcutCommand, shortcutLabelForCommand } from "../../../keybindings";
@@ -85,6 +86,9 @@ const badgeCorner = { x: 56, y: 3 };
 const clamp = (fraction: number) => Math.max(0, Math.min(1, fraction));
 /** A small mascot's centre sits this far below the main one's. */
 const miniDrop = miniTop + mini / 2 - size / 2;
+/** Docked: the gap to the room's walls, and how far the first small mascot's centre opens. */
+const roomPad = 6;
+const roomFirst = 46;
 const flightMs = 460;
 const flightEasing = "cubic-bezier(0.22, 1, 0.36, 1)";
 
@@ -353,11 +357,18 @@ export default function ThreadMascot({
     const timer = setTimeout(() => setGliding(false), 400);
     return () => clearTimeout(timer);
   }, [gliding]);
+  const [roomWidth, setRoomWidth] = useState(room?.clientWidth ?? 0);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the stack's row is fitted to the room, whose width follows the sidebar
+  useEffect(() => {
+    if (!room) return;
+    return observeResize(room, () => setRoomWidth(room.clientWidth));
+  }, [room]);
   const { x, y } = moving ?? position;
   // The room is in the left sidebar, so its stack opens over the conversation.
   const dirX = docked ? 1 : clamp(x) > 0.5 ? -1 : 1;
   const shown = herd.slice(0, maxMinis);
   const overflow = herd.length - shown.length;
+  const withFriends = shown.length > 0;
   const [hovered, setHovered] = useState(false);
   const [calling, setCalling] = useState(false);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -386,7 +397,15 @@ export default function ThreadMascot({
     },
     [],
   );
-  const offsetOf = (index: number) => dirX * (open ? spread(index) : tucked(index));
+  // In the room the row closes up until the last mascot (and the "+N" after it) fits inside.
+  const roomRow = roomWidth - roomPad - size / 2 - mini / 2 - roomPad;
+  const roomStep = Math.min(
+    44,
+    Math.max(14, roomRow - roomFirst) / Math.max(1, shown.length - 1 + (overflow > 0 ? 0.8 : 0)),
+  );
+  const spreadAt = (index: number) =>
+    docked && withFriends ? roomFirst + index * roomStep : spread(index);
+  const offsetOf = (index: number) => dirX * (open ? spreadAt(index) : tucked(index));
   const openMember = (member: HerdMember, offset: number) => {
     flight = { from: threadKey, to: member.key, offset, at: Date.now() };
     // Folding the stack lets the thread you left settle behind the companion.
@@ -527,7 +546,10 @@ export default function ThreadMascot({
                     // Fixed, so the room in the sidebar is an anchor this layer is allowed to follow.
                     position: "fixed",
                     positionAnchor: roomAnchor,
-                    left: `calc(anchor(center) - ${size / 2}px)`,
+                    // With friends it stands at the left wall, so their row has the rest of the room.
+                    left: withFriends
+                      ? `calc(anchor(left) + ${roomPad}px)`
+                      : `calc(anchor(center) - ${size / 2}px)`,
                     top: `calc(anchor(top) + ${roomBobTop}px)`,
                   }
                 : {
@@ -535,7 +557,7 @@ export default function ThreadMascot({
                     top: `calc(${100 * clamp(y)}% - ${size * clamp(y)}px)`,
                   }),
               transition:
-                gliding && moving === null
+                docked || (gliding && moving === null)
                   ? `left ${flightMs}ms ${flightEasing}, top ${flightMs}ms ${flightEasing}`
                   : undefined,
             }}
@@ -547,8 +569,8 @@ export default function ThreadMascot({
                 style={{
                   top: miniTop,
                   height: mini,
-                  left: dirX > 0 ? size / 2 : size / 2 - spread(shown.length),
-                  width: spread(shown.length),
+                  left: dirX > 0 ? size / 2 : size / 2 - spreadAt(shown.length),
+                  width: spreadAt(shown.length),
                 }}
               />
             ) : null}
@@ -584,7 +606,7 @@ export default function ThreadMascot({
               <span
                 className="absolute flex h-5 min-w-7 -translate-x-1/2 items-center justify-center rounded-full border border-border bg-popover px-1.5 text-2xs font-medium text-muted-foreground shadow-xs transition-opacity duration-300 motion-reduce:transition-none"
                 style={{
-                  left: size / 2 + dirX * (spread(shown.length) - 12),
+                  left: size / 2 + dirX * (spreadAt(shown.length) - 12),
                   top: miniTop + mini - 26,
                   opacity: open ? 1 : 0,
                 }}
